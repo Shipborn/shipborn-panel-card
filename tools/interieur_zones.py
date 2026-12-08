@@ -51,6 +51,8 @@ LEAK = {
     "fp": ("binary_sensor.fp_waterleaksensor_laag_water_leak", "binary_sensor.fp_waterleaksensor_hoog_water_leak"),
 }
 SCHROEFAS = "binary_sensor.engine_room_leak_schroefas_water_leak"
+# Lights taken off the plan in the layout editor (08-12-2026): left out of the panels and of "Overig" as well.
+WEG = {"light.0xa4c138066737a09a", "light.er_0a", "light.er_0b"}
 
 
 class Panel:
@@ -224,7 +226,7 @@ class Panel:
             self.power([(pump[0], pump[1], "pomp")])
 
     def rest(self, pattern, domain="light"):
-        left = [e for e in ents(pattern, domain) if e not in self.used]
+        left = [e for e in ents(pattern, domain) if e not in self.used and e not in WEG]
         if left:
             self.title("Overig")
             self.grid([(label(e), e) for e in left])
@@ -243,7 +245,7 @@ def room(plan, label_, rect, build, value=None, leak=None, active=(), alarm=(), 
 
 def owners(p):
     # Layout from the crew's HA page "Owners" (dashboardOverview/overview.yaml): light groups with their own lights below
-    # them, power supply, motion & temperature; the two Webasto units sit under the zoomed drawing. No scenes or "Overig".
+    # them and power supply; the two Webasto units sit under the zoomed drawing. No scenes, motion sensor or "Overig".
     p.title("Owners cabin – verlichting")
     p.group("Rondom laag plafond", "light.owners_cabin_rondom_laag_plafond",
             [("BBA (2 spots)", "light.oc_s_1b_laag_bba_d11"), ("SBA (2 spots)", "light.oc_s_1b_laag_sba_d16"),
@@ -255,20 +257,18 @@ def owners(p):
     p.group("Douche ruimte", "light.owners_cabin_douche_ruimte",
             [("Douche (spot)", "light.oc_s_2a_douche_d18_1"), ("Wasbak (spot)", "light.oc_s_2a_wasbak_d17"),
              ("WC (2 spots)", "light.oc_s_2a_wc_d18")])
-    p.lights([("Ledstrip wastafel", "light.oc_s_1b_kaptafel_d13"), ("Hal bad (6)", "light.oc_1c2"), ("Plint badkamer", "light.oc_1c3")])
+    p.lights([("Ledstrip wastafel", "light.oc_s_1b_kaptafel_d13"), ("Hal bad (6)", "light.oc_1c2")])
     p.y += 6
     p.title("Stroomvoorziening")
     p.power([("Webasto klimaat (bad)", "switch.oc_e1_2_l1", "klimaat"), ("Sanibroyeur 1", "switch.oc_w_e3", "pomp"),
              ("Sanibroyeur 2", "switch.oc_w_e4", "pomp"), ("Toilet", "switch.oc_w_e5", "water"),
              ("Wandcontactdozen (TV)", "switch.oc_k1", "energie"), ("Stopcontact (plug)", "switch.0xa4c138b105c39a71", "energie")])
-    p.motion("binary_sensor.motion_sensor_ownerscabin_occupancy", "sensor.motion_sensor_ownerscabin_temperature",
-             "Sensor ligt bij het kastje aan stuurboord.")
     p.webasto("owners_cabin", "Webasto owners cabin")
     p.webasto("owners_cabin_bad", "Webasto owners cabin bad")
 
 
 def deck_lounge(p):
-    # Crew's HA pages: salon lights (page "Main", section Deck Lounge), printer, motion and Webasto (page "Deck Lounge").
+    # Crew's HA pages: salon lights (page "Main", section Deck Lounge), printer and Webasto (page "Deck Lounge").
     p.title("Salon – verlichting")
     p.group("Salon rondom", "light.main_cabin_salon_rondom",
             [("BBA (2 spots)", "light.mc_s_3a_dl_bba_d11_1"), ("SBA (2 spots)", "light.mc_s_3a_dl_sba_d11_7"),
@@ -276,7 +276,6 @@ def deck_lounge(p):
              ("BBV (2 spots)", "light.mc_s_3a_dl_bbv_d11_3"), ("SBV (2 spots)", "light.mc_s_3a_dl_sbv_d11_5"),
              ("Voor (2 spots)", "light.mc_s_3a_dl_v_d11_4")])
     p.group("Plinten", "light.main_cabin_plinten", [("Salon plinten", "light.mc_s_3b_trap_d9")])
-    p.motion("binary_sensor.0x001788010df593f4_occupancy", "sensor.0x001788010df593f4_temperature")
     p.title("Printer HP Smart Tank 5100")
     p.info([("Status", "sensor.hp_smart_tank_5100_series"), ("Zwart", "sensor.hp_smart_tank_5100_series_black_ink", ', unit: "%"'),
             ("Cyaan", "sensor.hp_smart_tank_5100_series_cyan_ink", ', unit: "%"'),
@@ -299,7 +298,7 @@ def engine(p):
               ("Naast dagtank-vulsensoren", "sensor.engineroom_naast_dagtankvulsensoren_temperature", ", decimals: 1"),
               ("Buiten lounge", "sensor.buitenlounchetemp_temperature", ", decimals: 1")])
     p.title("Stroomvoorziening")
-    p.grid([("Er 13A", "switch.er_13a"), ("Er S 13A2", "switch.er_s_13a2"), ("Ventilatie", "light.0xa4c138066737a09a")])
+    p.grid([("Er 13A", "switch.er_13a"), ("Er S 13A2", "switch.er_s_13a2"), ("Groep K1", "switch.er_k1"), ("Stopcontact", "switch.socket_engine_room")])
     p.title("Generator – temperaturen")
     p.values([("Zeewater in", "sensor.temp_generator_zeewater_in_temperature", ", decimals: 1"),
               ("Zeewater uit", "sensor.temp_generator_zeewater_uit_temperature", ", decimals: 1"),
@@ -314,8 +313,6 @@ def engine(p):
                          ("Lek laag", "binary_sensor.0x8c65a3fffeda603c_battery_low"),
                          ("Lek hoog", "binary_sensor.0x0ceff6fffe901b4e_battery_low")])
     p.rest(r"^light\.er_")
-    left = [e for e in ["switch.er_k1", "switch.socket_engine_room"] if e not in p.used]
-    p.grid([(label(e) if e != "switch.socket_engine_room" else "Stopcontact", e) for e in left])
 
 
 def dining(p):
@@ -348,7 +345,7 @@ def galley(p):
 
 
 def main(p):
-    # Crew's HA page "Main": zithoek, werkkamer, gang, power supply, temperature (the salon is in Deck lounge, the
+    # Crew's HA page "Main": zithoek, werkkamer, gang, power supply (the salon is in Deck lounge, the
     # eetkamer in Dining); the salon bilge pump stays.
     p.title("Zithoek – verlichting")
     p.group("Lounge bank", "light.main_cabin_lounge_bank_geheel",
@@ -362,18 +359,13 @@ def main(p):
     p.title("Werkkamer – verlichting")
     p.group("Werkplek plafond", "light.main_cabin_workplace_plafond",
             [("Gang (2)", "light.mc_s_7b_gang_d36"), ("Kast (2)", "light.mc_s_7b_kast_d35")])
-    p.lights([("Werkplek plinten", "light.mc_s_7b_plint_d37")])
-    p.y += 6
     p.title("Gang – verlichting")
     p.group("Gangpad", "light.main_cabin_gangpad_geheel",
             [("Gang 1 (2)", "light.mc_s_6a_gang1_d19"), ("Gang 2 (2)", "light.mc_s_6a_gang2_d21"),
              ("Gang 3 (2)", "light.mc_s_6a_gang3_d22"), ("Gang 4", "light.mc_s_6a_gang4_d23")])
-    p.lights([("Mast", "light.mc_s_7aj_mast_d24")])
-    p.y += 6
     p.title("Stroomvoorziening")
     p.power([("Webasto klimaat", "switch.mc_w_e1_2", "klimaat"), ("Wandcontactdozen", "switch.mc_k1", "energie"),
              ("Stopcontact (plug)", "switch.0xa4c138269e44b698", "energie")])
-    p.motion(temp="sensor.temp_main_temperature", note="Sensor ligt bij de mast.")
     p.title("Bilge")
     p.power([("Bilgepomp salon", "switch.0xe4b063fffe78d1e0", "pomp")])
     p.webasto("main_cabin", "Webasto main cabin")
@@ -387,12 +379,11 @@ def crew(p):
              ("Tafel (spot)", "light.cc_s_11a_tafel_d7")])
     p.group("Hal en plinten", "light.crew_cabin_hal_en_plinten",
             [("Hal (2 spots)", "light.cc_s_11b_gang_d11"), ("Plinten", "light.cc_s_11b_plint_d8")])
-    p.lights([("Toilet (4 spots)", "light.cc_12a"), ("Kasten ledstrip", "light.cc_s_11b_kasten_d12")])
+    p.lights([("Toilet (4 spots)", "light.cc_12a")])
     p.y += 6
     p.title("Stroomvoorziening")
     p.power([("Klimaat", "fan.cc_w_e1", "klimaat"), ("Sanibroyeur", "switch.cc_w_e2", "pomp"), ("Toilet", "switch.cc_w_e3", "water"),
              ("Wandcontactdozen", "switch.cc_k1", "energie"), ("Stopcontact (plug)", "switch.0xa4c138f65edc9815", "energie")])
-    p.motion("binary_sensor.motionsensorcrew_occupancy", "sensor.motionsensorcrew_temperature")
     p.bilge("cc", ("Bilgepomp", "switch.0xccba97fffeea6c90"),
             [("Lek laag", "binary_sensor.0x44e2f8fffe0be6ed_battery_low"), ("Lek hoog", "binary_sensor.0x8c65a3fffee0f85d_battery_low")])
     p.webasto("crew_cabin", "Webasto crew cabin")
@@ -581,17 +572,17 @@ def room_lamps(r, p):
     placed, free = [], []
     kept = {}  # entity -> [(index in the YAML, ("dot", (x, y)) or ("pts", [[x, y], …]))]
     for n, l in enumerate(OLD.get(r["label"], {}).get("zoom", {}).get("lamps", []) or []):
-        kept.setdefault(l["entity"], []).append((n, ("pts", l["points"]) if l.get("points") else ("dot", (l["x"], l.get("y", l.get(True))))))
+        kept.setdefault(l["entity"], []).append((n, ("pts", l["points"]) if l.get("points") else ("dot", (l["x"], l.get("y", l.get(True)))), l.get("label")))
     for lbl, e in rows:
         side, lon = code(lbl, e)
         strip = bool(STRIP.search(lbl + " " + e))
         if e in kept:
             ents = kept[e]
             if strip:  # dots become short lines, shorter when another strip of this light is close by
-                dots = [v for _, (k, v) in ents if k == "dot"]
+                dots = [v for _, (k, v), _ in ents if k == "dot"]
                 gap = lambda v: min([((v[0] - d[0]) ** 2 + (v[1] - d[1]) ** 2) ** 0.5 for d in dots if d != v] or [99])
-                ents = [(n, as_lamp(v, True, min(15, 0.45 * gap(v))) if k == "dot" else (k, v)) for n, (k, v) in ents]
-            placed += [(lbl, e, v, n) for n, v in ents]
+                ents = [(n, as_lamp(v, True, min(15, 0.45 * gap(v))) if k == "dot" else (k, v), ll) for n, (k, v), ll in ents]
+            placed += [(ll or lbl, e, v, n) for n, v, ll in ents]  # a label set in the layout editor stays
         elif e in LAMP_AT:
             placed.append((lbl, e, as_lamp(LAMP_AT[e], strip), None))
         elif side or lon:
@@ -749,7 +740,7 @@ else:
     nl = text.index("\n", anchor) + 1
     text = text[:nl] + "\n" + "\n".join(deck) + "\n" + text[nl:]
 
-open(yaml_path, "w", encoding="utf-8").write(text)
+open(yaml_path, "w", encoding="utf-8", newline="\n").write(text)
 for plan, rs in ROOMS.items():
     for r in rs:
         p = Panel()

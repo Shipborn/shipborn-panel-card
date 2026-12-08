@@ -208,6 +208,13 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - **Noodstop en gashendel in Start Diesel** (v0.5.51, 24-11): de noodstopstap verschijnt alleen bij alarm 001 Emergency Stop; de gashendel wordt binnen ±5 % vanzelf goedgekeurd, anders live positie met Doorgaan of Kalibreren (placeholder). Inlaat en uitlaat dicht na Stop Diesel alleen nog bij Haven, niet bij Anker.
 - **Gashendel in de schroefasklok** (v0.5.52, 24-11): nieuwe optie `inner_entity` op `dial`; de losse gashendelklok op Voortstuwing is weg.
 
+## 08-12-2026 – ruimtepanelen opgeschoond
+
+- De gebruiker haalde in de layout-editor lampjes van de plattegrond en verplaatste er veel. Dezelfde lampen zijn nu ook uit het paneel rechts: *Plint badkamer* (Owners cabin), *Ventilatie*, *Groep 0A* en *Groep 0B* (Engine room), *Werkplek plinten* en *Mast* (Main cabin), *Kasten ledstrip* (Crew cabin).
+- Het blok *Beweging en temperatuur* is weg uit Owners cabin, Deck lounge, Main cabin en Crew cabin. De temperatuur op het vlak van de ruimte (`value_entity`) en de temperaturen in de Engine room zijn gebleven.
+- Engine room: *Groep K1* en *Stopcontact* staan nu onder *Stroomvoorziening* (het kopje *Overig* verviel).
+- `tools/interieur_zones.py`: de lampen en `p.motion` uit de ruimtefuncties gehaald, `WEG` voor lampen die anders via *Overig* terugkomen, namen van lampjes uit de YAML blijven staan, en het script schrijft LF-regeleinden (op Windows werd het CRLF). Daarna opnieuw gegenereerd; de plekken op de tekening zijn ongewijzigd.
+
 ## Lessen en keuzes die je moet kennen
 
 - **Geen build-stap**: `dist/shipborn-panel-card.js` is de bron. Dat houdt HACS-updates simpel (push = update) en maakt bewerken op elke pc mogelijk zonder Node.

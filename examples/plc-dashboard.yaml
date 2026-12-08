@@ -56,7 +56,7 @@ views:
             value_entity: sensor.0x001788010df593f4_temperature
             active_entity: [light.main_cabin_salon_rondom, light.mc_s_3a_dl_bba_d11_1, light.mc_s_3a_dl_bbm_d11_2, light.mc_s_3a_dl_bbv_d11_3, light.mc_s_3a_dl_sba_d11_7, light.mc_s_3a_dl_sbm_d11_6, light.mc_s_3a_dl_sbv_d11_5, light.mc_s_3a_dl_v_d11_4, light.mc_s_3b_trap_d9, light.mc_s_3c_dl_gang_laag_d8, light.mc_s_3c_dl_trap_d7, light.mc_s_3c_dl_zitje_d6]
             zoom:
-              height: 774
+              height: 682
               items:
                 - { type: text, x: 18, y: 12, text: Salon – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Salon rondom, entity: light.main_cabin_salon_rondom, members: [light.mc_s_3a_dl_bba_d11_1, light.mc_s_3a_dl_sba_d11_7, light.mc_s_3a_dl_bbm_d11_2, light.mc_s_3a_dl_sbm_d11_6, light.mc_s_3a_dl_bbv_d11_3, light.mc_s_3a_dl_sbv_d11_5, light.mc_s_3a_dl_v_d11_4] }
@@ -71,15 +71,12 @@ views:
                 - { type: light_group, x: 18, y: 338, width: 448, height: 56, label: Plinten, entity: light.main_cabin_plinten, members: [light.mc_s_3b_trap_d9] }
                 - { type: toggle, x: 40, y: 402, width: 208, height: 48, label: Salon plinten, entity: light.mc_s_3b_trap_d9 }
                 - { type: line, x: 26, y: 394, width: 3, height: 56, color: "var(--line-strong, #3a3a38)", radius: 2 }
-                - { type: text, x: 18, y: 466, text: Beweging en temperatuur, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 496, width: 219, height: 48, label: Beweging, entity: binary_sensor.0x001788010df593f4_occupancy, more_info: false, tap_action: { action: more-info }, icon: lifebeat, states: { "on": BEWEGING, "off": RUST } }
-                - { type: toggle, x: 247, y: 496, width: 219, height: 48, label: Temperatuur, entity: sensor.0x001788010df593f4_temperature, more_info: false, tap_action: { action: more-info }, icon: klimaat }
-                - { type: text, x: 18, y: 558, text: Printer HP Smart Tank 5100, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 588, width: 219, height: 48, label: Status, entity: sensor.hp_smart_tank_5100_series, more_info: false, tap_action: { action: more-info } }
-                - { type: toggle, x: 247, y: 588, width: 219, height: 48, label: Zwart, entity: sensor.hp_smart_tank_5100_series_black_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
-                - { type: toggle, x: 18, y: 644, width: 219, height: 48, label: Cyaan, entity: sensor.hp_smart_tank_5100_series_cyan_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
-                - { type: toggle, x: 247, y: 644, width: 219, height: 48, label: Magenta, entity: sensor.hp_smart_tank_5100_series_magenta_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
-                - { type: toggle, x: 18, y: 700, width: 219, height: 48, label: Geel, entity: sensor.hp_smart_tank_5100_series_yellow_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
+                - { type: text, x: 18, y: 466, text: Printer HP Smart Tank 5100, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
+                - { type: toggle, x: 18, y: 496, width: 219, height: 48, label: Status, entity: sensor.hp_smart_tank_5100_series, more_info: false, tap_action: { action: more-info } }
+                - { type: toggle, x: 247, y: 496, width: 219, height: 48, label: Zwart, entity: sensor.hp_smart_tank_5100_series_black_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
+                - { type: toggle, x: 18, y: 552, width: 219, height: 48, label: Cyaan, entity: sensor.hp_smart_tank_5100_series_cyan_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
+                - { type: toggle, x: 247, y: 552, width: 219, height: 48, label: Magenta, entity: sensor.hp_smart_tank_5100_series_magenta_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
+                - { type: toggle, x: 18, y: 608, width: 219, height: 48, label: Geel, entity: sensor.hp_smart_tank_5100_series_yellow_ink, more_info: false, tap_action: { action: more-info }, unit: "%" }
               below:
                 height: 236
                 items:
@@ -212,7 +209,7 @@ views:
             value_entity: sensor.temp_ownerscabin_temperature
             active_entity: [light.oc_1a1, light.oc_1a2, light.oc_1b1, light.oc_1b2, light.oc_1c1, light.oc_1c2, light.oc_1c3, light.oc_2a, light.oc_led, light.oc_s_1a_hoog_bba_d22, light.oc_s_1a_hoog_bbv_d23, light.oc_s_1a_hoog_ma_d27, light.oc_s_1a_hoog_mv_d24, light.oc_s_1a_hoog_sba_d26, light.oc_s_1a_hoog_sbv_d25, light.oc_s_1b2_led_bed_d12, light.oc_s_1b2_led_vloer_d8, light.oc_s_1b_kaptafel_d13, light.oc_s_1b_laag_bba_d11, light.oc_s_1b_laag_bbm_d10, light.oc_s_1b_laag_bbv_d9, light.oc_s_1b_laag_sba_d16, light.oc_s_1b_laag_sbm_d15, light.oc_s_1b_laag_sbv_d14, light.oc_s_1c1_bad_a_d19, light.oc_s_1c1_bad_v_d19b, light.oc_s_1c2_gang_a_d20, light.oc_s_1c2_gang_v_d21, light.oc_s_1c3_plint_bad_d23, light.oc_s_2a_douche_d18_1, light.oc_s_2a_wasbak_d17, light.oc_s_2a_wc_d18, light.owners_cabin_douche_ruimte, light.owners_cabin_plinten, light.owners_cabin_rondom_laag_plafond]
             zoom:
-              height: 1080
+              height: 902
               items:
                 - { type: text, x: 18, y: 12, text: Owners cabin – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Rondom laag plafond, entity: light.owners_cabin_rondom_laag_plafond, members: [light.oc_s_1b_laag_bba_d11, light.oc_s_1b_laag_sba_d16, light.oc_s_1b_laag_bbm_d10, light.oc_s_1b_laag_sbm_d15, light.oc_s_1b_laag_bbv_d9, light.oc_s_1b_laag_sbv_d14] }
@@ -235,18 +232,13 @@ views:
                 - { type: line, x: 26, y: 496, width: 3, height: 112, color: "var(--line-strong, #3a3a38)", radius: 2 }
                 - { type: toggle, x: 18, y: 624, width: 219, height: 48, label: Ledstrip wastafel, entity: light.oc_s_1b_kaptafel_d13 }
                 - { type: toggle, x: 247, y: 624, width: 219, height: 48, label: Hal bad (6), entity: light.oc_1c2 }
-                - { type: toggle, x: 18, y: 680, width: 219, height: 48, label: Plint badkamer, entity: light.oc_1c3 }
-                - { type: text, x: 18, y: 742, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 772, width: 219, height: 48, icon: klimaat, label: Webasto klimaat (bad), entity: switch.oc_e1_2_l1, tap_action: { action: toggle, confirmation: { title_on: "Webasto klimaat (bad) aanzetten?", title_off: "Webasto klimaat (bad) uitzetten?" } } }
-                - { type: toggle, x: 247, y: 772, width: 219, height: 48, icon: pomp, label: Sanibroyeur 1, entity: switch.oc_w_e3, tap_action: { action: toggle, confirmation: { title_on: "Sanibroyeur 1 aanzetten?", title_off: "Sanibroyeur 1 uitzetten?" } } }
-                - { type: toggle, x: 18, y: 828, width: 219, height: 48, icon: pomp, label: Sanibroyeur 2, entity: switch.oc_w_e4, tap_action: { action: toggle, confirmation: { title_on: "Sanibroyeur 2 aanzetten?", title_off: "Sanibroyeur 2 uitzetten?" } } }
-                - { type: toggle, x: 247, y: 828, width: 219, height: 48, icon: water, label: Toilet, entity: switch.oc_w_e5, tap_action: { action: toggle, confirmation: { title_on: "Toilet aanzetten?", title_off: "Toilet uitzetten?" } } }
-                - { type: toggle, x: 18, y: 884, width: 219, height: 48, icon: energie, label: Wandcontactdozen (TV), entity: switch.oc_k1, tap_action: { action: toggle, confirmation: { title_on: "Wandcontactdozen (TV) aanzetten?", title_off: "Wandcontactdozen (TV) uitzetten?" } } }
-                - { type: toggle, x: 247, y: 884, width: 219, height: 48, icon: energie, label: Stopcontact (plug), entity: switch.0xa4c138b105c39a71, tap_action: { action: toggle, confirmation: { title_on: "Stopcontact (plug) aanzetten?", title_off: "Stopcontact (plug) uitzetten?" } } }
-                - { type: text, x: 18, y: 946, text: Beweging en temperatuur, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: text, x: 18, y: 976, width: 448, text: Sensor ligt bij het kastje aan stuurboord., font_size: 13, color: "var(--ink-muted, #8f8e88)" }
-                - { type: toggle, x: 18, y: 1006, width: 219, height: 48, label: Beweging, entity: binary_sensor.motion_sensor_ownerscabin_occupancy, more_info: false, tap_action: { action: more-info }, icon: lifebeat, states: { "on": BEWEGING, "off": RUST } }
-                - { type: toggle, x: 247, y: 1006, width: 219, height: 48, label: Temperatuur, entity: sensor.motion_sensor_ownerscabin_temperature, more_info: false, tap_action: { action: more-info }, icon: klimaat }
+                - { type: text, x: 18, y: 686, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
+                - { type: toggle, x: 18, y: 716, width: 219, height: 48, icon: klimaat, label: Webasto klimaat (bad), entity: switch.oc_e1_2_l1, tap_action: { action: toggle, confirmation: { title_on: "Webasto klimaat (bad) aanzetten?", title_off: "Webasto klimaat (bad) uitzetten?" } } }
+                - { type: toggle, x: 247, y: 716, width: 219, height: 48, icon: pomp, label: Sanibroyeur 1, entity: switch.oc_w_e3, tap_action: { action: toggle, confirmation: { title_on: "Sanibroyeur 1 aanzetten?", title_off: "Sanibroyeur 1 uitzetten?" } } }
+                - { type: toggle, x: 18, y: 772, width: 219, height: 48, icon: pomp, label: Sanibroyeur 2, entity: switch.oc_w_e4, tap_action: { action: toggle, confirmation: { title_on: "Sanibroyeur 2 aanzetten?", title_off: "Sanibroyeur 2 uitzetten?" } } }
+                - { type: toggle, x: 247, y: 772, width: 219, height: 48, icon: water, label: Toilet, entity: switch.oc_w_e5, tap_action: { action: toggle, confirmation: { title_on: "Toilet aanzetten?", title_off: "Toilet uitzetten?" } } }
+                - { type: toggle, x: 18, y: 828, width: 219, height: 48, icon: energie, label: Wandcontactdozen (TV), entity: switch.oc_k1, tap_action: { action: toggle, confirmation: { title_on: "Wandcontactdozen (TV) aanzetten?", title_off: "Wandcontactdozen (TV) uitzetten?" } } }
+                - { type: toggle, x: 247, y: 828, width: 219, height: 48, icon: energie, label: Stopcontact (plug), entity: switch.0xa4c138b105c39a71, tap_action: { action: toggle, confirmation: { title_on: "Stopcontact (plug) aanzetten?", title_off: "Stopcontact (plug) uitzetten?" } } }
               below:
                 height: 236
                 items:
@@ -263,27 +255,17 @@ views:
                 - { entity: light.oc_s_1b_laag_sbm_d15, x: 319, y: 609, label: SBM (2 spots) }
                 - { entity: light.oc_s_1b_laag_bbv_d9, x: 387, y: 465, label: BBV (2 spots) }
                 - { entity: light.oc_s_1b_laag_sbv_d14, x: 400, y: 569, label: SBV (2 spots) }
-                - { entity: light.oc_s_1b2_led_bed_d12, points: [[335, 521], [365, 521]], label: Plinten bed }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[276, 553], [284, 553]], label: Plinten trappen }
                 - { entity: light.oc_s_2a_douche_d18_1, x: 458, y: 467, label: Douche (spot) }
                 - { entity: light.oc_s_2a_wasbak_d17, x: 409, y: 472, label: Wasbak (spot) }
-                - { entity: light.oc_s_2a_wc_d18, x: 415, y: 496, label: WC (2 spots) }
-                - { entity: light.oc_s_1b_kaptafel_d13, points: [[399, 454], [442, 454]], label: Ledstrip wastafel }
+                - { entity: light.oc_s_2a_wc_d18, x: 417, y: 496, label: WC (2 spots) }
+                - { entity: light.oc_s_1b_kaptafel_d13, points: [[395, 502], [395, 533]], label: Ledstrip wastafel }
                 - { entity: light.oc_1c2, x: 424, y: 560, label: Hal bad (6) }
-                - { entity: light.oc_1c3, points: [[406, 484], [436, 484]], label: Plint badkamer }
                 - { entity: light.oc_s_1b_laag_bba_d11, x: 302, y: 440, label: BBA (2 spots) }
                 - { entity: light.oc_s_1b_laag_bbm_d10, x: 334, y: 420, label: BBM (2 spots) }
                 - { entity: light.oc_s_1b_laag_bbv_d9, x: 352, y: 420, label: BBV (2 spots) }
-                - { entity: light.oc_s_1b2_led_bed_d12, points: [[335, 486], [365, 486]], label: Plinten bed }
+                - { entity: light.oc_s_1b2_led_bed_d12, points: [[328, 469], [353, 475]], label: Plinten bed }
                 - { entity: light.oc_s_2a_wasbak_d17, x: 434, y: 472, label: Wasbak (spot) }
                 - { entity: light.oc_s_2a_wc_d18, x: 435, y: 496, label: WC (2 spots) }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[266, 553], [274, 553]], label: Plinten trappen }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[286, 553], [294, 553]], label: Plinten trappen }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[341, 548], [369, 548]], label: Plinten trappen }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[304, 553], [326, 553]], label: Plinten trappen }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[341, 468], [369, 468]], label: Plinten trappen }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[371, 473], [399, 473]], label: Plinten trappen }
-                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[371, 558], [399, 558]], label: Plinten trappen }
                 - { entity: light.oc_1c2, x: 454, y: 560, label: Hal bad (6) }
                 - { entity: light.oc_1c2, x: 484, y: 560, label: Hal bad (6) }
                 - { entity: light.oc_1c2, x: 424, y: 595, label: Hal bad (6) }
@@ -292,6 +274,13 @@ views:
                 - { entity: light.oc_s_1b_laag_sba_d16, x: 302, y: 594, label: SBA (2 spots) }
                 - { entity: light.oc_s_1b_laag_sbm_d15, x: 334, y: 614, label: SBM (2 spots) }
                 - { entity: light.oc_s_1b_laag_sbv_d14, x: 352, y: 614, label: SBV (2 spots) }
+                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[277, 541], [277, 564]], label: Plinten trappen }
+                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[289, 541], [289, 564]], label: Plinten trappen }
+                - { entity: light.oc_s_1b2_led_bed_d12, points: [[353, 532], [318, 541], [318, 567]], label: Plinten bed }
+                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[264, 541], [264, 564]], label: Plinten trappen }
+                - { entity: light.oc_s_1b2_led_bed_d12, points: [[335, 457], [357, 457], [353, 476], [353, 531], [360, 576], [332, 576]], label: Plinten bed }
+                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[391, 546], [379, 575]], label: Plinten trappen }
+                - { entity: light.oc_s_1b2_led_vloer_d8, points: [[379, 459], [390, 486]], label: Plinten trappen }
           - type: zone
             points: [[482, 398], [612, 390], [612, 545], [412, 545], [412, 489], [482, 489]]
             label_at: [490, 404]
@@ -300,7 +289,7 @@ views:
             active_entity: [light.er_0a, light.er_0b, light.er_s_13a1]
             alarm_entity: [binary_sensor.0x8c65a3fffeda603c_water_leak, binary_sensor.0x0ceff6fffe901b4e_water_leak, binary_sensor.engine_room_leak_schroefas_water_leak]
             zoom:
-              height: 1344
+              height: 1198
               items:
                 - { type: pushbutton, x: 18, y: 12, width: 448, height: 48, label: Naar Diesel, font_size: 15, tap_action: { action: navigate, navigation_path: sys-diesel } }
                 - { type: text, x: 18, y: 72, text: Verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
@@ -318,7 +307,8 @@ views:
                 - { type: text, x: 18, y: 552, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: pushbutton, x: 18, y: 582, width: 219, height: 44, label: Er 13A, entity: switch.er_13a, led: green, align: left, font_size: 14 }
                 - { type: pushbutton, x: 247, y: 582, width: 219, height: 44, label: Er S 13A2, entity: switch.er_s_13a2, led: green, align: left, font_size: 14 }
-                - { type: pushbutton, x: 18, y: 634, width: 219, height: 44, label: Ventilatie, entity: light.0xa4c138066737a09a, led: green, align: left, font_size: 14 }
+                - { type: pushbutton, x: 18, y: 634, width: 219, height: 44, label: Groep K1, entity: switch.er_k1, led: green, align: left, font_size: 14 }
+                - { type: pushbutton, x: 247, y: 634, width: 219, height: 44, label: Stopcontact, entity: switch.socket_engine_room, led: green, align: left, font_size: 14 }
                 - { type: text, x: 18, y: 692, text: Generator – temperaturen, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: value, x: 18, y: 722, width: 448, height: 36, label: Zeewater in, entity: sensor.temp_generator_zeewater_in_temperature, font_size: 15, box_width: 110, decimals: 1 }
                 - { type: value, x: 18, y: 764, width: 448, height: 36, label: Zeewater uit, entity: sensor.temp_generator_zeewater_uit_temperature, font_size: 15, box_width: 110, decimals: 1 }
@@ -332,16 +322,15 @@ views:
                 - { type: value, x: 18, y: 1094, width: 448, height: 36, label: Lek schroefas batterij, entity: sensor.engine_room_leak_schroefas_battery, font_size: 15, box_width: 110, decimals: 0, unit: "%" }
                 - { type: indicator, x: 18, y: 1142, entity: binary_sensor.0x8c65a3fffeda603c_battery_low, label: "Lek laag: batterij laag", color: amber, font_size: 16, tap_action: { action: more-info } }
                 - { type: indicator, x: 247, y: 1142, entity: binary_sensor.0x0ceff6fffe901b4e_battery_low, label: "Lek hoog: batterij laag", color: amber, font_size: 16, tap_action: { action: more-info } }
-                - { type: text, x: 18, y: 1186, text: Overig, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: pushbutton, x: 18, y: 1216, width: 219, height: 44, label: Groep 0A, entity: light.er_0a, led: green, align: left, font_size: 14 }
-                - { type: pushbutton, x: 247, y: 1216, width: 219, height: 44, label: Groep 0B, entity: light.er_0b, led: green, align: left, font_size: 14 }
-                - { type: pushbutton, x: 18, y: 1274, width: 219, height: 44, label: Groep K1, entity: switch.er_k1, led: green, align: left, font_size: 14 }
-                - { type: pushbutton, x: 247, y: 1274, width: 219, height: 44, label: Stopcontact, entity: switch.socket_engine_room, led: green, align: left, font_size: 14 }
               lamps:
-                - { entity: light.er_s_13a1, x: 512, y: 423, label: Engine room lights }
-                - { entity: light.0xa4c138066737a09a, x: 512, y: 490, label: Ventilatie }
-                - { entity: light.er_0a, x: 579, y: 423, label: Groep 0A }
-                - { entity: light.er_0b, x: 579, y: 490, label: Groep 0B }
+                - { entity: light.er_s_13a1, x: 499, y: 514, label: Engine room lights }
+                - { entity: light.er_s_13a1, x: 577, y: 424, label: Engine room lights }
+                - { entity: light.er_s_13a1, x: 578, y: 495, label: Engine room lights }
+                - { entity: light.er_s_13a1, points: [[414, 541], [462, 541]], label: Plinten kast }
+                - { entity: light.er_s_13a1, points: [[613, 418], [613, 395]], label: Plinten kast }
+                - { entity: light.er_s_13a1, points: [[613, 395], [533, 395]], label: Plinten kast }
+                - { entity: light.er_s_13a1, points: [[530, 435], [479, 435]], label: Plinten kast }
+                - { entity: light.er_s_13a1, points: [[531, 434], [531, 395]], label: Plinten kast }
           - type: zone
             points: [[614, 389], [732, 397], [732, 545], [614, 545]]
             label_at: [620, 396]
@@ -363,11 +352,14 @@ views:
                 - { type: toggle, x: 18, y: 308, width: 219, height: 48, icon: pomp, label: Bilgepomp, entity: switch.0xccba97fffeeb6ddc, tap_action: { action: toggle, confirmation: { title_on: "Bilgepomp aanzetten?", title_off: "Bilgepomp uitzetten?" } } }
               lamps:
                 - { entity: light.mc_s_5a_d_lr_d18, x: 735, y: 465, label: Scheiding lounge }
-                - { entity: light.mc_s_5b_raam_kast_d13, x: 670, y: 399, label: Kast + patrijspoort }
-                - { entity: light.mc_s_5c_plint_d14, points: [[704, 442], [734, 442]], label: Plinten kast }
-                - { entity: light.mc_s_5c_plint_d14, points: [[632, 442], [662, 442]], label: Plinten kast }
+                - { entity: light.mc_s_5b_raam_kast_d13, x: 670, y: 400, label: Kast + patrijspoort }
+                - { entity: light.mc_s_5c_plint_d14, points: [[732, 448], [732, 521]], label: Plinten kast }
+                - { entity: light.mc_s_5c_plint_d14, points: [[636, 496], [636, 446]], label: Plinten kast }
                 - { entity: light.mc_s_5a_d_lr_d18, x: 735, y: 505, label: Scheiding lounge }
                 - { entity: light.mc_s_5b_raam_kast_d13, x: 698, y: 401, label: Kast + patrijspoort }
+                - { entity: light.mc_s_5c_plint_d14, points: [[629, 452], [629, 435]], label: Plinten kast }
+                - { entity: light.mc_s_5c_plint_d14, points: [[629, 473], [629, 456]], label: Plinten kast }
+                - { entity: light.mc_s_5c_plint_d14, points: [[629, 495], [629, 478]], label: Plinten kast }
           - type: zone
             points: [[590, 549], [735, 549], [735, 634], [640, 642], [590, 642]]
             label_at: [596, 555]
@@ -419,7 +411,7 @@ views:
             value_entity: sensor.temp_main_temperature
             active_entity: [light.main_cabin_gangpad_geheel, light.main_cabin_lounge_bank_geheel, light.main_cabin_plinten, light.main_cabin_workplace_plafond, light.mc_6a, light.mc_7a, light.mc_7b, light.mc_led, light.mc_s_6a_gang1_d19, light.mc_s_6a_gang2_d21, light.mc_s_6a_gang3_d22, light.mc_s_6a_gang4_d23, light.mc_s_7a_tafel_d25, light.mc_s_7ab_bank_1_d31, light.mc_s_7ac_bank_2_d30, light.mc_s_7ad_bank_3_d29, light.mc_s_7ae_bank_4_d28, light.mc_s_7af_bank_5_d27, light.mc_s_7ag_bank_6_d26, light.mc_s_7ah_kast_d32, light.mc_s_7ai_raam_d33, light.mc_s_7aj_mast_d24, light.mc_s_7ak_plint_d34, light.mc_s_7b_gang_d36, light.mc_s_7b_kast_d35, light.mc_s_7b_plint_d37]
             zoom:
-              height: 1398
+              height: 1152
               items:
                 - { type: text, x: 18, y: 12, text: Zithoek – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Lounge bank, entity: light.main_cabin_lounge_bank_geheel, members: [light.mc_s_7a_tafel_d25, light.mc_s_7ab_bank_1_d31, light.mc_s_7ac_bank_2_d30, light.mc_s_7ad_bank_3_d29, light.mc_s_7ae_bank_4_d28, light.mc_s_7af_bank_5_d27, light.mc_s_7ag_bank_6_d26] }
@@ -440,24 +432,19 @@ views:
                 - { type: toggle, x: 40, y: 622, width: 208, height: 48, label: Gang (2), entity: light.mc_s_7b_gang_d36 }
                 - { type: toggle, x: 258, y: 622, width: 208, height: 48, label: Kast (2), entity: light.mc_s_7b_kast_d35 }
                 - { type: line, x: 26, y: 614, width: 3, height: 56, color: "var(--line-strong, #3a3a38)", radius: 2 }
-                - { type: toggle, x: 18, y: 686, width: 219, height: 48, label: Werkplek plinten, entity: light.mc_s_7b_plint_d37 }
-                - { type: text, x: 18, y: 748, text: Gang – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: light_group, x: 18, y: 778, width: 448, height: 56, label: Gangpad, entity: light.main_cabin_gangpad_geheel, members: [light.mc_s_6a_gang1_d19, light.mc_s_6a_gang2_d21, light.mc_s_6a_gang3_d22, light.mc_s_6a_gang4_d23] }
-                - { type: toggle, x: 40, y: 842, width: 208, height: 48, label: Gang 1 (2), entity: light.mc_s_6a_gang1_d19 }
-                - { type: toggle, x: 258, y: 842, width: 208, height: 48, label: Gang 2 (2), entity: light.mc_s_6a_gang2_d21 }
-                - { type: toggle, x: 40, y: 898, width: 208, height: 48, label: Gang 3 (2), entity: light.mc_s_6a_gang3_d22 }
-                - { type: toggle, x: 258, y: 898, width: 208, height: 48, label: Gang 4, entity: light.mc_s_6a_gang4_d23 }
-                - { type: line, x: 26, y: 834, width: 3, height: 112, color: "var(--line-strong, #3a3a38)", radius: 2 }
-                - { type: toggle, x: 18, y: 962, width: 219, height: 48, label: Mast, entity: light.mc_s_7aj_mast_d24 }
-                - { type: text, x: 18, y: 1024, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 1054, width: 219, height: 48, icon: klimaat, label: Webasto klimaat, entity: switch.mc_w_e1_2, tap_action: { action: toggle, confirmation: { title_on: "Webasto klimaat aanzetten?", title_off: "Webasto klimaat uitzetten?" } } }
-                - { type: toggle, x: 247, y: 1054, width: 219, height: 48, icon: energie, label: Wandcontactdozen, entity: switch.mc_k1, tap_action: { action: toggle, confirmation: { title_on: "Wandcontactdozen aanzetten?", title_off: "Wandcontactdozen uitzetten?" } } }
-                - { type: toggle, x: 18, y: 1110, width: 219, height: 48, icon: energie, label: Stopcontact (plug), entity: switch.0xa4c138269e44b698, tap_action: { action: toggle, confirmation: { title_on: "Stopcontact (plug) aanzetten?", title_off: "Stopcontact (plug) uitzetten?" } } }
-                - { type: text, x: 18, y: 1172, text: Beweging en temperatuur, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: text, x: 18, y: 1202, width: 448, text: Sensor ligt bij de mast., font_size: 13, color: "var(--ink-muted, #8f8e88)" }
-                - { type: toggle, x: 18, y: 1232, width: 219, height: 48, label: Temperatuur, entity: sensor.temp_main_temperature, more_info: false, tap_action: { action: more-info }, icon: klimaat }
-                - { type: text, x: 18, y: 1294, text: Bilge, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 1324, width: 219, height: 48, icon: pomp, label: Bilgepomp salon, entity: switch.0xe4b063fffe78d1e0, tap_action: { action: toggle, confirmation: { title_on: "Bilgepomp salon aanzetten?", title_off: "Bilgepomp salon uitzetten?" } } }
+                - { type: text, x: 18, y: 686, text: Gang – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
+                - { type: light_group, x: 18, y: 716, width: 448, height: 56, label: Gangpad, entity: light.main_cabin_gangpad_geheel, members: [light.mc_s_6a_gang1_d19, light.mc_s_6a_gang2_d21, light.mc_s_6a_gang3_d22, light.mc_s_6a_gang4_d23] }
+                - { type: toggle, x: 40, y: 780, width: 208, height: 48, label: Gang 1 (2), entity: light.mc_s_6a_gang1_d19 }
+                - { type: toggle, x: 258, y: 780, width: 208, height: 48, label: Gang 2 (2), entity: light.mc_s_6a_gang2_d21 }
+                - { type: toggle, x: 40, y: 836, width: 208, height: 48, label: Gang 3 (2), entity: light.mc_s_6a_gang3_d22 }
+                - { type: toggle, x: 258, y: 836, width: 208, height: 48, label: Gang 4, entity: light.mc_s_6a_gang4_d23 }
+                - { type: line, x: 26, y: 772, width: 3, height: 112, color: "var(--line-strong, #3a3a38)", radius: 2 }
+                - { type: text, x: 18, y: 900, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
+                - { type: toggle, x: 18, y: 930, width: 219, height: 48, icon: klimaat, label: Webasto klimaat, entity: switch.mc_w_e1_2, tap_action: { action: toggle, confirmation: { title_on: "Webasto klimaat aanzetten?", title_off: "Webasto klimaat uitzetten?" } } }
+                - { type: toggle, x: 247, y: 930, width: 219, height: 48, icon: energie, label: Wandcontactdozen, entity: switch.mc_k1, tap_action: { action: toggle, confirmation: { title_on: "Wandcontactdozen aanzetten?", title_off: "Wandcontactdozen uitzetten?" } } }
+                - { type: toggle, x: 18, y: 986, width: 219, height: 48, icon: energie, label: Stopcontact (plug), entity: switch.0xa4c138269e44b698, tap_action: { action: toggle, confirmation: { title_on: "Stopcontact (plug) aanzetten?", title_off: "Stopcontact (plug) uitzetten?" } } }
+                - { type: text, x: 18, y: 1048, text: Bilge, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
+                - { type: toggle, x: 18, y: 1078, width: 219, height: 48, icon: pomp, label: Bilgepomp salon, entity: switch.0xe4b063fffe78d1e0, tap_action: { action: toggle, confirmation: { title_on: "Bilgepomp salon aanzetten?", title_off: "Bilgepomp salon uitzetten?" } } }
               below:
                 height: 236
                 items:
@@ -466,26 +453,35 @@ views:
                   - { type: climate, x: 47, y: 42, width: 186, entity: sensor.webasto_bluecool_noder_main_cabin_temp, min: 10, max: 35, unit: "°C", decimals: 1, setpoint_entity: sensor.webasto_bluecool_noder_main_cabin_setpoint_feedback, setpoint_number: number.webasto_bluecool_noder_main_cabin, fan_entity: sensor.webasto_bluecool_noder_main_cabin_fan_speed_feedback, fan_number: number.webasto_bluecool_noder_main_cabin_fan_speed, fan_min: 1, fan_max: 6, fan_names: { 6: Aut } }
               lamps:
                 - { entity: light.mc_s_7a_tafel_d25, x: 808, y: 488, label: Tafel (2 spots) }
-                - { entity: light.mc_s_7ab_bank_1_d31, x: 752, y: 450, label: Dwars 1 (2 spots) }
-                - { entity: light.mc_s_7ac_bank_2_d30, x: 751, y: 502, label: Dwars 2 (spot) }
-                - { entity: light.mc_s_7ad_bank_3_d29, x: 752, y: 520, label: Bank 1 (spot) }
-                - { entity: light.mc_s_7ae_bank_4_d28, x: 787, y: 415, label: Bank 2 (spot) }
-                - { entity: light.mc_s_7af_bank_5_d27, x: 787, y: 450, label: Bank 3 (spot) }
-                - { entity: light.mc_s_7ag_bank_6_d26, x: 842, y: 450, label: Bank 4 (spot) }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[842, 485], [872, 485]], label: Lounge plinten }
-                - { entity: light.mc_s_7ai_raam_d33, x: 807, y: 415, label: Lounge patrijspoort }
-                - { entity: light.mc_s_7b_gang_d36, x: 797, y: 530, label: Gang (2) }
-                - { entity: light.mc_s_7b_kast_d35, x: 892, y: 450, label: Kast (2) }
-                - { entity: light.mc_s_7b_plint_d37, points: [[862, 450], [892, 450]], label: Werkplek plinten }
-                - { entity: light.mc_s_6a_gang1_d19, x: 817, y: 530, label: Gang 1 (2) }
-                - { entity: light.mc_s_6a_gang2_d21, x: 783, y: 532, label: Gang 2 (2) }
-                - { entity: light.mc_s_6a_gang3_d22, x: 852, y: 530, label: Gang 3 (2) }
-                - { entity: light.mc_s_6a_gang4_d23, x: 887, y: 530, label: Gang 4 }
-                - { entity: light.mc_s_7aj_mast_d24, x: 751, y: 532, label: Mast }
+                - { entity: light.mc_s_7ab_bank_1_d31, x: 735, y: 456, label: Dwars 1 (2 spots) }
+                - { entity: light.mc_s_7ac_bank_2_d30, x: 758, y: 447, label: Dwars 2 (spot) }
+                - { entity: light.mc_s_7ad_bank_3_d29, x: 799, y: 426, label: Bank 1 (spot) }
+                - { entity: light.mc_s_7ae_bank_4_d28, x: 839, y: 426, label: Bank 2 (spot) }
+                - { entity: light.mc_s_7af_bank_5_d27, x: 877, y: 447, label: Bank 3 (spot) }
+                - { entity: light.mc_s_7ag_bank_6_d26, x: 873, y: 503, label: Bank 4 (spot) }
+                - { entity: light.mc_s_7ak_plint_d34, points: [[860, 465], [860, 508]], label: Lounge plinten }
+                - { entity: light.mc_s_7b_gang_d36, x: 897, y: 457, label: Gang (2) }
+                - { entity: light.mc_s_7b_kast_d35, x: 819, y: 422, label: Kast (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 894, y: 444, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang2_d21, x: 745, y: 532, label: Gang 2 (2) }
+                - { entity: light.mc_s_6a_gang3_d22, x: 838, y: 532, label: Gang 3 (2) }
+                - { entity: light.mc_s_6a_gang4_d23, x: 894, y: 532, label: Gang 4 }
                 - { entity: light.mc_s_7a_tafel_d25, x: 828, y: 488, label: Tafel (2 spots) }
-                - { entity: light.mc_s_7ac_bank_2_d30, x: 751, y: 471, label: Dwars 2 (spot) }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[802, 460], [832, 460]], label: Lounge plinten }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[762, 485], [792, 485]], label: Lounge plinten }
+                - { entity: light.mc_s_7ak_plint_d34, points: [[775, 462], [859, 462]], label: Lounge plinten }
+                - { entity: light.mc_s_7ak_plint_d34, points: [[774, 465], [774, 508]], label: Lounge plinten }
+                - { entity: light.mc_s_7ai_raam_d33, points: [[791, 408], [824, 414]], label: Lounge plinten }
+                - { entity: light.mc_s_7ab_bank_1_d31, x: 736, y: 501, label: Dwars 1 (2 spots) }
+                - { entity: light.mc_s_7ak_plint_d34, points: [[736, 522], [754, 522]], label: Lounge plinten }
+                - { entity: light.mc_s_7ak_plint_d34, points: [[737, 527], [755, 527]], label: Lounge plinten }
+                - { entity: light.mc_s_6a_gang2_d21, x: 804, y: 532, label: Gang 2 (2) }
+                - { entity: light.mc_s_7b_gang_d36, x: 897, y: 463, label: Gang (2) }
+                - { entity: light.mc_s_7b_gang_d36, x: 897, y: 469, label: Gang (2) }
+                - { entity: light.mc_s_7b_gang_d36, x: 896, y: 476, label: Gang (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 900, y: 445, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 712, y: 543, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 719, y: 543, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 711, y: 553, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang3_d22, x: 869, y: 532, label: Gang 3 (2) }
           - type: zone
             points: [[910, 425], [1000, 452], [1040, 462], [1040, 567], [1000, 577], [910, 602]]
             label_at: [916, 434]
@@ -494,7 +490,7 @@ views:
             active_entity: [light.cc_11a, light.cc_11b, light.cc_12a, light.cc_s_11a_bed_d6, light.cc_s_11a_tafel_d7, light.cc_s_11a_zitje_d5, light.cc_s_11b_gang_d11, light.cc_s_11b_kasten_d12, light.cc_s_11b_plint_d8, light.cc_s_12a_sanitair_d10, light.crew_cabin_cc_s_12a_douche_d13, light.crew_cabin_cc_s_12a_toilet_d9, light.crew_cabin_hal_en_plinten, light.crew_cabin_plafond]
             alarm_entity: [binary_sensor.0x44e2f8fffe0be6ed_water_leak, binary_sensor.0x8c65a3fffee0f85d_water_leak]
             zoom:
-              height: 934
+              height: 842
               items:
                 - { type: text, x: 18, y: 12, text: Crew cabin – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Plafond, entity: light.crew_cabin_plafond, members: [light.cc_s_11a_bed_d6, light.cc_s_11a_zitje_d5, light.cc_s_11a_tafel_d7] }
@@ -507,22 +503,18 @@ views:
                 - { type: toggle, x: 258, y: 290, width: 208, height: 48, label: Plinten, entity: light.cc_s_11b_plint_d8 }
                 - { type: line, x: 26, y: 282, width: 3, height: 56, color: "var(--line-strong, #3a3a38)", radius: 2 }
                 - { type: toggle, x: 18, y: 354, width: 219, height: 48, label: Toilet (4 spots), entity: light.cc_12a }
-                - { type: toggle, x: 247, y: 354, width: 219, height: 48, label: Kasten ledstrip, entity: light.cc_s_11b_kasten_d12 }
                 - { type: text, x: 18, y: 416, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: toggle, x: 18, y: 446, width: 219, height: 48, icon: klimaat, label: Klimaat, entity: fan.cc_w_e1, tap_action: { action: toggle, confirmation: { title_on: "Klimaat aanzetten?", title_off: "Klimaat uitzetten?" } } }
                 - { type: toggle, x: 247, y: 446, width: 219, height: 48, icon: pomp, label: Sanibroyeur, entity: switch.cc_w_e2, tap_action: { action: toggle, confirmation: { title_on: "Sanibroyeur aanzetten?", title_off: "Sanibroyeur uitzetten?" } } }
                 - { type: toggle, x: 18, y: 502, width: 219, height: 48, icon: water, label: Toilet, entity: switch.cc_w_e3, tap_action: { action: toggle, confirmation: { title_on: "Toilet aanzetten?", title_off: "Toilet uitzetten?" } } }
                 - { type: toggle, x: 247, y: 502, width: 219, height: 48, icon: energie, label: Wandcontactdozen, entity: switch.cc_k1, tap_action: { action: toggle, confirmation: { title_on: "Wandcontactdozen aanzetten?", title_off: "Wandcontactdozen uitzetten?" } } }
                 - { type: toggle, x: 18, y: 558, width: 219, height: 48, icon: energie, label: Stopcontact (plug), entity: switch.0xa4c138f65edc9815, tap_action: { action: toggle, confirmation: { title_on: "Stopcontact (plug) aanzetten?", title_off: "Stopcontact (plug) uitzetten?" } } }
-                - { type: text, x: 18, y: 620, text: Beweging en temperatuur, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 650, width: 219, height: 48, label: Beweging, entity: binary_sensor.motionsensorcrew_occupancy, more_info: false, tap_action: { action: more-info }, icon: lifebeat, states: { "on": BEWEGING, "off": RUST } }
-                - { type: toggle, x: 247, y: 650, width: 219, height: 48, label: Temperatuur, entity: sensor.motionsensorcrew_temperature, more_info: false, tap_action: { action: more-info }, icon: klimaat }
-                - { type: text, x: 18, y: 712, text: Bilge, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: toggle, x: 18, y: 742, width: 219, height: 48, label: Water laag, entity: binary_sensor.0x44e2f8fffe0be6ed_water_leak, more_info: false, tap_action: { action: more-info }, icon: bilge, on_tone: alarm, states: { "on": LEK, "off": DROOG } }
-                - { type: toggle, x: 247, y: 742, width: 219, height: 48, label: Water hoog, entity: binary_sensor.0x8c65a3fffee0f85d_water_leak, more_info: false, tap_action: { action: more-info }, icon: bilge, on_tone: alarm, states: { "on": LEK, "off": DROOG } }
-                - { type: toggle, x: 18, y: 798, width: 219, height: 48, label: Lek laag batterij, entity: binary_sensor.0x44e2f8fffe0be6ed_battery_low, more_info: false, tap_action: { action: more-info }, on_tone: warn, states: { "on": LAAG, "off": OK } }
-                - { type: toggle, x: 247, y: 798, width: 219, height: 48, label: Lek hoog batterij, entity: binary_sensor.0x8c65a3fffee0f85d_battery_low, more_info: false, tap_action: { action: more-info }, on_tone: warn, states: { "on": LAAG, "off": OK } }
-                - { type: toggle, x: 18, y: 860, width: 219, height: 48, icon: pomp, label: Bilgepomp, entity: switch.0xccba97fffeea6c90, tap_action: { action: toggle, confirmation: { title_on: "Bilgepomp aanzetten?", title_off: "Bilgepomp uitzetten?" } } }
+                - { type: text, x: 18, y: 620, text: Bilge, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
+                - { type: toggle, x: 18, y: 650, width: 219, height: 48, label: Water laag, entity: binary_sensor.0x44e2f8fffe0be6ed_water_leak, more_info: false, tap_action: { action: more-info }, icon: bilge, on_tone: alarm, states: { "on": LEK, "off": DROOG } }
+                - { type: toggle, x: 247, y: 650, width: 219, height: 48, label: Water hoog, entity: binary_sensor.0x8c65a3fffee0f85d_water_leak, more_info: false, tap_action: { action: more-info }, icon: bilge, on_tone: alarm, states: { "on": LEK, "off": DROOG } }
+                - { type: toggle, x: 18, y: 706, width: 219, height: 48, label: Lek laag batterij, entity: binary_sensor.0x44e2f8fffe0be6ed_battery_low, more_info: false, tap_action: { action: more-info }, on_tone: warn, states: { "on": LAAG, "off": OK } }
+                - { type: toggle, x: 247, y: 706, width: 219, height: 48, label: Lek hoog batterij, entity: binary_sensor.0x8c65a3fffee0f85d_battery_low, more_info: false, tap_action: { action: more-info }, on_tone: warn, states: { "on": LAAG, "off": OK } }
+                - { type: toggle, x: 18, y: 768, width: 219, height: 48, icon: pomp, label: Bilgepomp, entity: switch.0xccba97fffeea6c90, tap_action: { action: toggle, confirmation: { title_on: "Bilgepomp aanzetten?", title_off: "Bilgepomp uitzetten?" } } }
               below:
                 height: 236
                 items:
@@ -533,17 +525,17 @@ views:
                 - { entity: light.cc_s_11a_bed_d6, x: 931, y: 466, label: Bed (2 spots) }
                 - { entity: light.cc_s_11a_zitje_d5, x: 936, y: 559, label: Zitjes (2 spots) }
                 - { entity: light.cc_s_11a_tafel_d7, x: 956, y: 557, label: Tafel (spot) }
-                - { entity: light.cc_s_11b_gang_d11, x: 931, y: 534, label: Hal (2 spots) }
-                - { entity: light.cc_s_11b_plint_d8, points: [[943, 517], [965, 517]], label: Plinten }
+                - { entity: light.cc_s_11b_gang_d11, x: 931, y: 530, label: Hal (2 spots) }
+                - { entity: light.cc_s_11b_plint_d8, points: [[914, 518], [998, 509]], label: Plinten }
                 - { entity: light.cc_12a, x: 1009, y: 534, label: Toilet (4 spots) }
-                - { entity: light.cc_s_11b_kasten_d12, points: [[937, 459], [967, 459]], label: Kasten ledstrip }
                 - { entity: light.cc_s_11a_bed_d6, x: 981, y: 476, label: Bed (2 spots) }
                 - { entity: light.cc_s_11a_zitje_d5, x: 976, y: 549, label: Zitjes (2 spots) }
-                - { entity: light.cc_s_11b_plint_d8, points: [[943, 542], [965, 542]], label: Plinten }
+                - { entity: light.cc_s_11b_plint_d8, points: [[913, 545], [997, 534]], label: Plinten }
                 - { entity: light.cc_s_11b_gang_d11, x: 976, y: 524, label: Hal (2 spots) }
                 - { entity: light.cc_12a, x: 1029, y: 534, label: Toilet (4 spots) }
                 - { entity: light.cc_12a, x: 1009, y: 494, label: Toilet (4 spots) }
                 - { entity: light.cc_12a, x: 1029, y: 494, label: Toilet (4 spots) }
+                - { entity: light.cc_s_11b_plint_d8, points: [[998, 533], [998, 509]], label: Plinten }
           - type: zone
             points: [[737, 549], [905, 549], [905, 602], [840, 617], [737, 634]]
             label_at: [743, 555]
@@ -576,15 +568,16 @@ views:
                   - { type: toggle, style: pill, x: 216, y: 6, width: 52, height: 30, label: Airco, entity: switch.webasto_bluecool_noder_guest_cabin_ac }
                   - { type: climate, x: 47, y: 42, width: 186, entity: sensor.webasto_bluecool_noder_guest_cabin_temp, min: 10, max: 35, unit: "°C", decimals: 1, setpoint_entity: sensor.webasto_bluecool_noder_guest_cabin_setpoint_feedback, setpoint_number: number.webasto_bluecool_noder_guest_cabin, fan_entity: sensor.webasto_bluecool_noder_guest_cabin_fan_speed_feedback, fan_number: number.webasto_bluecool_noder_guest_cabin_fan_speed, fan_min: 1, fan_max: 6, fan_names: { 6: Aut } }
               lamps:
-                - { entity: light.gc_s_9a_gang_d5, x: 779, y: 566, label: Gang (2 spots) }
-                - { entity: light.gc_s_9b_bed_a_d9, x: 809, y: 602, label: Bed achter (spot) }
-                - { entity: light.gc_s_9b_bed_v_d8, x: 763, y: 607, label: Bed voor (2 spots) }
-                - { entity: light.gc_s_9b_plint_d10, points: [[774, 576], [804, 576]], label: Plint }
-                - { entity: light.gc_s_10a_wc_d7, x: 863, y: 566, label: Toilet (2 spots) }
+                - { entity: light.gc_s_9a_gang_d5, x: 758, y: 564, label: Gang (2 spots) }
+                - { entity: light.gc_s_9b_bed_a_d9, x: 755, y: 621, label: Bed achter (spot) }
+                - { entity: light.gc_s_9b_bed_v_d8, x: 810, y: 613, label: Bed voor (2 spots) }
+                - { entity: light.gc_s_9b_plint_d10, points: [[765, 573], [827, 573]], label: Plint }
+                - { entity: light.gc_s_10a_wc_d7, x: 898, y: 577, label: Toilet (2 spots) }
                 - { entity: light.gc_s_10a_wasbak_d6, x: 863, y: 581, label: Wasbak (2 spots) }
-                - { entity: light.gc_s_9a_gang_d5, x: 824, y: 566, label: Gang (2 spots) }
-                - { entity: light.gc_s_10a_wc_d7, x: 883, y: 566, label: Toilet (2 spots) }
+                - { entity: light.gc_s_9a_gang_d5, x: 838, y: 560, label: Gang (2 spots) }
+                - { entity: light.gc_s_10a_wc_d7, x: 898, y: 554, label: Toilet (2 spots) }
                 - { entity: light.gc_s_10a_wasbak_d6, x: 883, y: 581, label: Wasbak (2 spots) }
+                - { entity: light.gc_s_9b_bed_v_d8, x: 779, y: 618, label: Bed voor (2 spots) }
           - type: zone
             points: [[1042, 463], [1140, 487], [1235, 514], [1140, 542], [1042, 567]]
             label_at: [1048, 505]
