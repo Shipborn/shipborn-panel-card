@@ -350,7 +350,7 @@ def main(p):
     p.title("Zithoek – verlichting")
     p.group("Lounge bank", "light.main_cabin_lounge_bank_geheel",
             [("Tafel (2 spots)", "light.mc_s_7a_tafel_d25"), ("Dwars 1 (2 spots)", "light.mc_s_7ab_bank_1_d31"),
-             ("Dwars 2 (spot)", "light.mc_s_7ac_bank_2_d30"), ("Bank 1 (spot)", "light.mc_s_7ad_bank_3_d29"),
+             ("Dwars 2 (2 spots)", "light.mc_s_7ac_bank_2_d30"), ("Bank 1 (spot)", "light.mc_s_7ad_bank_3_d29"),
              ("Bank 2 (spot)", "light.mc_s_7ae_bank_4_d28"), ("Bank 3 (spot)", "light.mc_s_7af_bank_5_d27"),
              ("Bank 4 (spot)", "light.mc_s_7ag_bank_6_d26"),
              ("Mast Led Ring", "light.mc_s_7aj_mast_d24")])

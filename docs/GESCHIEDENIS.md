@@ -225,7 +225,7 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 ## 09-12-2026 (middag) – nieuwe lampen in Galley en Main cabin
 
 - Galley: de ledstrips onder de kastjes zijn `light.g_s_4b_ledstrip` (was `light.g_s_4b_led_kast_d5`, in de HA-export *unavailable*), op de tekening en in het paneel (*Onder kastjes*).
-- Main cabin: het nieuwe spotje op de tekening (x 756, y 501) hoort bij *Dwars 1 (2 spots)* (`light.mc_s_7ab_bank_1_d31`, die knop stuurt meer spots); geen eigen knop. Eerst stond het op `light.mc_5a`, maar dat is groep 5A van de Dining. In de groep *Lounge bank* één nieuwe knop: *Mast Led Ring* = `light.mc_s_7aj_mast_d24` (de ledring om de mast; de gebruiker zette hem als strip op de tekening). De teller van de groep telt hem mee (x/8), ook al zit hij in HA misschien niet in `light.main_cabin_lounge_bank_geheel`; een tik op de groep schakelt alleen de echte groepsleden.
+- Main cabin: het nieuwe spotje op de tekening (x 756, y 501) hoort bij *Dwars 2*, die daardoor *Dwars 2 (2 spots)* heet (`light.mc_s_7ac_bank_2_d30`); geen eigen knop. Eerst stond het per vergissing bij *Dwars 1*. Eerst stond het op `light.mc_5a`, maar dat is groep 5A van de Dining. In de groep *Lounge bank* één nieuwe knop: *Mast Led Ring* = `light.mc_s_7aj_mast_d24` (de ledring om de mast; de gebruiker zette hem als strip op de tekening). De teller van de groep telt hem mee (x/8), ook al zit hij in HA misschien niet in `light.main_cabin_lounge_bank_geheel`; een tik op de groep schakelt alleen de echte groepsleden.
 - Verwerkt in `tools/interieur_zones.py` (galley, main) en opnieuw gegenereerd.
 
 ## Lessen en keuzes die je moet kennen

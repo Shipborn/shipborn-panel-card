@@ -414,7 +414,7 @@ views:
                 - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Lounge bank, entity: light.main_cabin_lounge_bank_geheel, members: [light.mc_s_7a_tafel_d25, light.mc_s_7ab_bank_1_d31, light.mc_s_7ac_bank_2_d30, light.mc_s_7ad_bank_3_d29, light.mc_s_7ae_bank_4_d28, light.mc_s_7af_bank_5_d27, light.mc_s_7ag_bank_6_d26, light.mc_s_7aj_mast_d24] }
                 - { type: toggle, x: 40, y: 106, width: 208, height: 48, label: Tafel (2 spots), entity: light.mc_s_7a_tafel_d25 }
                 - { type: toggle, x: 258, y: 106, width: 208, height: 48, label: Dwars 1 (2 spots), entity: light.mc_s_7ab_bank_1_d31 }
-                - { type: toggle, x: 40, y: 162, width: 208, height: 48, label: Dwars 2 (spot), entity: light.mc_s_7ac_bank_2_d30 }
+                - { type: toggle, x: 40, y: 162, width: 208, height: 48, label: Dwars 2 (2 spots), entity: light.mc_s_7ac_bank_2_d30 }
                 - { type: toggle, x: 258, y: 162, width: 208, height: 48, label: Bank 1 (spot), entity: light.mc_s_7ad_bank_3_d29 }
                 - { type: toggle, x: 40, y: 218, width: 208, height: 48, label: Bank 2 (spot), entity: light.mc_s_7ae_bank_4_d28 }
                 - { type: toggle, x: 258, y: 218, width: 208, height: 48, label: Bank 3 (spot), entity: light.mc_s_7af_bank_5_d27 }
@@ -452,7 +452,7 @@ views:
               lamps:
                 - { entity: light.mc_s_7a_tafel_d25, x: 808, y: 488, label: Tafel (2 spots) }
                 - { entity: light.mc_s_7ab_bank_1_d31, x: 735, y: 456, label: Dwars 1 (2 spots) }
-                - { entity: light.mc_s_7ac_bank_2_d30, x: 758, y: 456, label: Dwars 2 (spot) }
+                - { entity: light.mc_s_7ac_bank_2_d30, x: 758, y: 456, label: Dwars 2 (2 spots) }
                 - { entity: light.mc_s_7ad_bank_3_d29, x: 797, y: 448, label: Bank 1 (spot) }
                 - { entity: light.mc_s_7ae_bank_4_d28, x: 839, y: 448, label: Bank 2 (spot) }
                 - { entity: light.mc_s_7af_bank_5_d27, x: 873, y: 448, label: Bank 3 (spot) }
@@ -473,7 +473,7 @@ views:
                 - { entity: light.mc_s_6a_gang1_d19, x: 725, y: 532, label: Gang 1 (2) }
                 - { entity: light.mc_s_6a_gang3_d22, x: 869, y: 532, label: Gang 3 (2) }
                 - { entity: light.mc_s_7b_kast_d35, x: 899, y: 450, label: Kast (2) }
-                - { entity: light.mc_s_7ab_bank_1_d31, x: 756, y: 501, label: Dwars 1 (2 spots) }
+                - { entity: light.mc_s_7ac_bank_2_d30, x: 756, y: 501, label: Dwars 2 (2 spots) }
           - type: zone
             points: [[910, 425], [1000, 452], [1040, 462], [1040, 567], [1000, 577], [910, 602]]
             label_at: [916, 434]
