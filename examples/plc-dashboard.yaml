@@ -21,6 +21,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"  # code om de HA-balken te tonen (tik op het logo); tussen aanhalingstekens
         width: 1280
         height: 1000
         items:
@@ -255,7 +256,7 @@ views:
                 - { entity: light.oc_s_1b_laag_sbm_d15, x: 319, y: 609, label: SBM (2 spots) }
                 - { entity: light.oc_s_1b_laag_bbv_d9, x: 387, y: 465, label: BBV (2 spots) }
                 - { entity: light.oc_s_1b_laag_sbv_d14, x: 400, y: 569, label: SBV (2 spots) }
-                - { entity: light.oc_s_2a_douche_d18_1, x: 458, y: 467, label: Douche (spot) }
+                - { entity: light.oc_s_2a_douche_d18_1, x: 433, y: 472, label: Douche (spot) }
                 - { entity: light.oc_s_2a_wasbak_d17, x: 409, y: 472, label: Wasbak (spot) }
                 - { entity: light.oc_s_2a_wc_d18, x: 417, y: 496, label: WC (2 spots) }
                 - { entity: light.oc_s_1b_kaptafel_d13, points: [[395, 502], [395, 533]], label: Ledstrip wastafel }
@@ -264,7 +265,6 @@ views:
                 - { entity: light.oc_s_1b_laag_bbm_d10, x: 334, y: 420, label: BBM (2 spots) }
                 - { entity: light.oc_s_1b_laag_bbv_d9, x: 352, y: 420, label: BBV (2 spots) }
                 - { entity: light.oc_s_1b2_led_bed_d12, points: [[328, 469], [353, 475]], label: Plinten bed }
-                - { entity: light.oc_s_2a_wasbak_d17, x: 434, y: 472, label: Wasbak (spot) }
                 - { entity: light.oc_s_2a_wc_d18, x: 435, y: 496, label: WC (2 spots) }
                 - { entity: light.oc_1c2, x: 454, y: 560, label: Hal bad (6) }
                 - { entity: light.oc_1c2, x: 484, y: 560, label: Hal bad (6) }
@@ -327,10 +327,7 @@ views:
                 - { entity: light.er_s_13a1, x: 577, y: 424, label: Engine room lights }
                 - { entity: light.er_s_13a1, x: 578, y: 495, label: Engine room lights }
                 - { entity: light.er_s_13a1, points: [[414, 541], [462, 541]], label: Plinten kast }
-                - { entity: light.er_s_13a1, points: [[613, 418], [613, 395]], label: Plinten kast }
-                - { entity: light.er_s_13a1, points: [[613, 395], [533, 395]], label: Plinten kast }
-                - { entity: light.er_s_13a1, points: [[530, 435], [479, 435]], label: Plinten kast }
-                - { entity: light.er_s_13a1, points: [[531, 434], [531, 395]], label: Plinten kast }
+                - { entity: light.er_s_13a1, points: [[612, 413], [612, 396], [510, 396], [510, 435], [477, 435]], label: Plinten kast }
           - type: zone
             points: [[614, 389], [732, 397], [732, 545], [614, 545]]
             label_at: [620, 396]
@@ -375,7 +372,7 @@ views:
                 - { type: toggle, x: 40, y: 162, width: 208, height: 48, label: Patrijs (2), entity: light.g_s_4a_raam_d2 }
                 - { type: toggle, x: 258, y: 162, width: 208, height: 48, label: Vaatwasser, entity: light.g_s_4a_vaatw_d4 }
                 - { type: line, x: 26, y: 98, width: 3, height: 112, color: "var(--line-strong, #3a3a38)", radius: 2 }
-                - { type: toggle, x: 18, y: 226, width: 219, height: 48, label: Onder kastjes, entity: light.g_s_4b_led_kast_d5 }
+                - { type: toggle, x: 18, y: 226, width: 219, height: 48, label: Onder kastjes, entity: light.g_s_4b_ledstrip }
                 - { type: text, x: 18, y: 288, text: Stroomvoorziening, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
                 - { type: toggle, x: 18, y: 318, width: 219, height: 48, icon: klimaat, label: Webasto klimaat, entity: switch.g_w_e1, tap_action: { action: toggle, confirmation: { title_on: "Webasto klimaat aanzetten?", title_off: "Webasto klimaat uitzetten?" } } }
                 - { type: toggle, x: 247, y: 318, width: 219, height: 48, icon: pomp, label: Sanibroyeur (wastafel), entity: switch.g_w_e3, tap_action: { action: toggle, confirmation: { title_on: "Sanibroyeur (wastafel) aanzetten?", title_off: "Sanibroyeur (wastafel) uitzetten?" } } }
@@ -398,12 +395,12 @@ views:
                   - { type: climate, x: 47, y: 42, width: 186, entity: sensor.webasto_bluecool_noder_galley_temp, min: 10, max: 35, unit: "°C", decimals: 1, setpoint_entity: sensor.webasto_bluecool_noder_galley_setpoint_feedback, setpoint_number: number.webasto_bluecool_noder_galley, fan_entity: sensor.webasto_bluecool_noder_galley_fan_speed_feedback, fan_number: number.webasto_bluecool_noder_galley_fan_speed, fan_min: 1, fan_max: 6, fan_names: { 6: Aut } }
               lamps:
                 - { entity: light.g_s_4a_achter_d1, x: 612, y: 591, label: Achterzijde }
-                - { entity: light.g_s_4a_kookplaat_d3, x: 717, y: 588, label: Kookplaat }
+                - { entity: light.g_s_4a_kookplaat_d3, x: 707, y: 608, label: Kookplaat }
                 - { entity: light.g_s_4a_raam_d2, x: 652, y: 627, label: Patrijs (2) }
-                - { entity: light.g_s_4a_vaatw_d4, x: 691, y: 563, label: Vaatwasser }
-                - { entity: light.g_s_4b_led_kast_d5, points: [[701, 617], [731, 617]], label: Onder kastjes }
-                - { entity: light.g_s_4a_raam_d2, x: 682, y: 627, label: Patrijs (2) }
-                - { entity: light.g_s_4b_led_kast_d5, points: [[596, 617], [626, 617]], label: Onder kastjes }
+                - { entity: light.g_s_4a_vaatw_d4, x: 707, y: 561, label: Vaatwasser }
+                - { entity: light.g_s_4b_ledstrip, points: [[690, 617], [721, 617], [721, 555]], label: Onder kastjes }
+                - { entity: light.g_s_4a_raam_d2, x: 686, y: 627, label: Patrijs (2) }
+                - { entity: light.g_s_4b_ledstrip, points: [[601, 582], [601, 617], [648, 617]], label: Onder kastjes }
           - type: zone
             points: [[734, 397], [840, 412], [905, 424], [905, 545], [734, 545]]
             label_at: [740, 404]
@@ -414,7 +411,7 @@ views:
               height: 1152
               items:
                 - { type: text, x: 18, y: 12, text: Zithoek – verlichting, font_size: 13, uppercase: true, color: "var(--ink-muted, #a3a29c)" }
-                - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Lounge bank, entity: light.main_cabin_lounge_bank_geheel, members: [light.mc_s_7a_tafel_d25, light.mc_s_7ab_bank_1_d31, light.mc_s_7ac_bank_2_d30, light.mc_s_7ad_bank_3_d29, light.mc_s_7ae_bank_4_d28, light.mc_s_7af_bank_5_d27, light.mc_s_7ag_bank_6_d26] }
+                - { type: light_group, x: 18, y: 42, width: 448, height: 56, label: Lounge bank, entity: light.main_cabin_lounge_bank_geheel, members: [light.mc_s_7a_tafel_d25, light.mc_s_7ab_bank_1_d31, light.mc_s_7ac_bank_2_d30, light.mc_s_7ad_bank_3_d29, light.mc_s_7ae_bank_4_d28, light.mc_s_7af_bank_5_d27, light.mc_s_7ag_bank_6_d26, light.mc_s_7aj_mast_d24] }
                 - { type: toggle, x: 40, y: 106, width: 208, height: 48, label: Tafel (2 spots), entity: light.mc_s_7a_tafel_d25 }
                 - { type: toggle, x: 258, y: 106, width: 208, height: 48, label: Dwars 1 (2 spots), entity: light.mc_s_7ab_bank_1_d31 }
                 - { type: toggle, x: 40, y: 162, width: 208, height: 48, label: Dwars 2 (spot), entity: light.mc_s_7ac_bank_2_d30 }
@@ -422,6 +419,7 @@ views:
                 - { type: toggle, x: 40, y: 218, width: 208, height: 48, label: Bank 2 (spot), entity: light.mc_s_7ae_bank_4_d28 }
                 - { type: toggle, x: 258, y: 218, width: 208, height: 48, label: Bank 3 (spot), entity: light.mc_s_7af_bank_5_d27 }
                 - { type: toggle, x: 40, y: 274, width: 208, height: 48, label: Bank 4 (spot), entity: light.mc_s_7ag_bank_6_d26 }
+                - { type: toggle, x: 258, y: 274, width: 208, height: 48, label: Mast Led Ring, entity: light.mc_s_7aj_mast_d24 }
                 - { type: line, x: 26, y: 98, width: 3, height: 224, color: "var(--line-strong, #3a3a38)", radius: 2 }
                 - { type: light_group, x: 18, y: 338, width: 448, height: 56, label: Plinten, entity: light.main_cabin_plinten, members: [light.mc_s_7ak_plint_d34] }
                 - { type: toggle, x: 40, y: 402, width: 208, height: 48, label: Lounge plinten, entity: light.mc_s_7ak_plint_d34 }
@@ -454,34 +452,28 @@ views:
               lamps:
                 - { entity: light.mc_s_7a_tafel_d25, x: 808, y: 488, label: Tafel (2 spots) }
                 - { entity: light.mc_s_7ab_bank_1_d31, x: 735, y: 456, label: Dwars 1 (2 spots) }
-                - { entity: light.mc_s_7ac_bank_2_d30, x: 758, y: 447, label: Dwars 2 (spot) }
-                - { entity: light.mc_s_7ad_bank_3_d29, x: 799, y: 426, label: Bank 1 (spot) }
-                - { entity: light.mc_s_7ae_bank_4_d28, x: 839, y: 426, label: Bank 2 (spot) }
-                - { entity: light.mc_s_7af_bank_5_d27, x: 877, y: 447, label: Bank 3 (spot) }
+                - { entity: light.mc_s_7ac_bank_2_d30, x: 758, y: 456, label: Dwars 2 (spot) }
+                - { entity: light.mc_s_7ad_bank_3_d29, x: 797, y: 448, label: Bank 1 (spot) }
+                - { entity: light.mc_s_7ae_bank_4_d28, x: 839, y: 448, label: Bank 2 (spot) }
+                - { entity: light.mc_s_7af_bank_5_d27, x: 873, y: 448, label: Bank 3 (spot) }
                 - { entity: light.mc_s_7ag_bank_6_d26, x: 873, y: 503, label: Bank 4 (spot) }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[860, 465], [860, 508]], label: Lounge plinten }
                 - { entity: light.mc_s_7b_gang_d36, x: 897, y: 457, label: Gang (2) }
-                - { entity: light.mc_s_7b_kast_d35, x: 819, y: 422, label: Kast (2) }
-                - { entity: light.mc_s_6a_gang1_d19, x: 894, y: 444, label: Gang 1 (2) }
+                - { entity: light.mc_s_7b_kast_d35, x: 899, y: 443, label: Kast (2) }
                 - { entity: light.mc_s_6a_gang2_d21, x: 745, y: 532, label: Gang 2 (2) }
                 - { entity: light.mc_s_6a_gang3_d22, x: 838, y: 532, label: Gang 3 (2) }
                 - { entity: light.mc_s_6a_gang4_d23, x: 894, y: 532, label: Gang 4 }
                 - { entity: light.mc_s_7a_tafel_d25, x: 828, y: 488, label: Tafel (2 spots) }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[775, 462], [859, 462]], label: Lounge plinten }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[774, 465], [774, 508]], label: Lounge plinten }
-                - { entity: light.mc_s_7ai_raam_d33, points: [[791, 408], [824, 414]], label: Lounge plinten }
+                - { entity: light.mc_s_7ak_plint_d34, points: [[774, 514], [774, 463], [860, 463], [860, 507]], label: Lounge plinten }
+                - { entity: light.mc_s_7ai_raam_d33, points: [[786, 421], [856, 421]], label: Lounge plinten }
                 - { entity: light.mc_s_7ab_bank_1_d31, x: 736, y: 501, label: Dwars 1 (2 spots) }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[736, 522], [754, 522]], label: Lounge plinten }
-                - { entity: light.mc_s_7ak_plint_d34, points: [[737, 527], [755, 527]], label: Lounge plinten }
+                - { entity: light.mc_s_7aj_mast_d24, points: [[739, 525], [757, 525], [757, 520], [739, 520]], label: Mast Led Ring }
                 - { entity: light.mc_s_6a_gang2_d21, x: 804, y: 532, label: Gang 2 (2) }
                 - { entity: light.mc_s_7b_gang_d36, x: 897, y: 463, label: Gang (2) }
-                - { entity: light.mc_s_7b_gang_d36, x: 897, y: 469, label: Gang (2) }
-                - { entity: light.mc_s_7b_gang_d36, x: 896, y: 476, label: Gang (2) }
-                - { entity: light.mc_s_6a_gang1_d19, x: 900, y: 445, label: Gang 1 (2) }
-                - { entity: light.mc_s_6a_gang1_d19, x: 712, y: 543, label: Gang 1 (2) }
-                - { entity: light.mc_s_6a_gang1_d19, x: 719, y: 543, label: Gang 1 (2) }
-                - { entity: light.mc_s_6a_gang1_d19, x: 711, y: 553, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 710, y: 532, label: Gang 1 (2) }
+                - { entity: light.mc_s_6a_gang1_d19, x: 725, y: 532, label: Gang 1 (2) }
                 - { entity: light.mc_s_6a_gang3_d22, x: 869, y: 532, label: Gang 3 (2) }
+                - { entity: light.mc_s_7b_kast_d35, x: 899, y: 450, label: Kast (2) }
+                - { entity: light.mc_s_7ab_bank_1_d31, x: 756, y: 501, label: Dwars 1 (2 spots) }
           - type: zone
             points: [[910, 425], [1000, 452], [1040, 462], [1040, 567], [1000, 577], [910, 602]]
             label_at: [916, 434]
@@ -526,16 +518,14 @@ views:
                 - { entity: light.cc_s_11a_zitje_d5, x: 936, y: 559, label: Zitjes (2 spots) }
                 - { entity: light.cc_s_11a_tafel_d7, x: 956, y: 557, label: Tafel (spot) }
                 - { entity: light.cc_s_11b_gang_d11, x: 931, y: 530, label: Hal (2 spots) }
-                - { entity: light.cc_s_11b_plint_d8, points: [[914, 518], [998, 509]], label: Plinten }
                 - { entity: light.cc_12a, x: 1009, y: 534, label: Toilet (4 spots) }
                 - { entity: light.cc_s_11a_bed_d6, x: 981, y: 476, label: Bed (2 spots) }
                 - { entity: light.cc_s_11a_zitje_d5, x: 976, y: 549, label: Zitjes (2 spots) }
-                - { entity: light.cc_s_11b_plint_d8, points: [[913, 545], [997, 534]], label: Plinten }
+                - { entity: light.cc_s_11b_plint_d8, points: [[913, 545], [998, 533], [998, 509], [914, 518]], label: Plinten }
                 - { entity: light.cc_s_11b_gang_d11, x: 976, y: 524, label: Hal (2 spots) }
                 - { entity: light.cc_12a, x: 1029, y: 534, label: Toilet (4 spots) }
                 - { entity: light.cc_12a, x: 1009, y: 494, label: Toilet (4 spots) }
                 - { entity: light.cc_12a, x: 1029, y: 494, label: Toilet (4 spots) }
-                - { entity: light.cc_s_11b_plint_d8, points: [[998, 533], [998, 509]], label: Plinten }
           - type: zone
             points: [[737, 549], [905, 549], [905, 602], [840, 617], [737, 634]]
             label_at: [743, 555]
@@ -618,6 +608,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -728,6 +719,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1504
         items:
@@ -1004,6 +996,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1136
         items:
@@ -1070,6 +1063,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1066
         items:
@@ -1218,6 +1212,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1718
         items:
@@ -1375,6 +1370,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1332
         items:
@@ -1464,6 +1460,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -1501,6 +1498,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -1642,6 +1640,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1236
         items:
@@ -1703,6 +1702,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 1156
         items:
@@ -1762,6 +1762,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -1826,6 +1827,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 946
         items:
@@ -1882,6 +1884,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -1928,6 +1931,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2013,6 +2017,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2038,6 +2043,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2056,6 +2062,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2074,6 +2081,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2092,6 +2100,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2110,6 +2119,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2271,6 +2281,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2305,6 +2316,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         phone_order: [2, 0, 1]   # telefoon: eerst de tekening, dan de stand en de lichten
@@ -2347,6 +2359,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:
@@ -2405,6 +2418,7 @@ views:
       - type: custom:shipborn-panel-card
         design: tc90
         kiosk: true            # HA-balken verbergen; even op de boven- of linkerrand blijven = tonen
+        kiosk_pin: "0000"
         width: 1280
         height: 800
         items:

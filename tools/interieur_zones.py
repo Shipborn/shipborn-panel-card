@@ -331,7 +331,7 @@ def galley(p):
     p.group("Aanrecht", "light.main_cabin_aanrecht_geheel",
             [("Achterzijde", "light.g_s_4a_achter_d1"), ("Kookplaat", "light.g_s_4a_kookplaat_d3"),
              ("Patrijs (2)", "light.g_s_4a_raam_d2"), ("Vaatwasser", "light.g_s_4a_vaatw_d4")])
-    p.lights([("Onder kastjes", "light.g_s_4b_led_kast_d5")])
+    p.lights([("Onder kastjes", "light.g_s_4b_ledstrip")])
     p.y += 6
     p.title("Stroomvoorziening")
     p.power([("Webasto klimaat", "switch.g_w_e1", "klimaat"), ("Sanibroyeur (wastafel)", "switch.g_w_e3", "pomp"),
@@ -352,7 +352,8 @@ def main(p):
             [("Tafel (2 spots)", "light.mc_s_7a_tafel_d25"), ("Dwars 1 (2 spots)", "light.mc_s_7ab_bank_1_d31"),
              ("Dwars 2 (spot)", "light.mc_s_7ac_bank_2_d30"), ("Bank 1 (spot)", "light.mc_s_7ad_bank_3_d29"),
              ("Bank 2 (spot)", "light.mc_s_7ae_bank_4_d28"), ("Bank 3 (spot)", "light.mc_s_7af_bank_5_d27"),
-             ("Bank 4 (spot)", "light.mc_s_7ag_bank_6_d26")])
+             ("Bank 4 (spot)", "light.mc_s_7ag_bank_6_d26"),
+             ("Mast Led Ring", "light.mc_s_7aj_mast_d24")])
     p.group("Plinten", "light.main_cabin_plinten", [("Lounge plinten", "light.mc_s_7ak_plint_d34")])
     p.lights([("Lounge patrijspoort", "light.mc_s_7ai_raam_d33")])
     p.y += 6

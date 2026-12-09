@@ -3,7 +3,7 @@
  * Console-style control panels (buttons with status LEDs, emergency stops,
  * throttle levers, knobs, embedded screens) for Home Assistant dashboards.
  */
-const VERSION = "0.5.58";
+const VERSION = "0.5.59";
 
 const LED_COLORS = {
   green: "#35d07f",
@@ -177,6 +177,15 @@ const STYLE = `
   .d-dlg .row { display: flex; gap: 12px; }
   .d-dlg .d-btn { height: 52px; }
   .d-dlg .d-btn.yes { border-color: var(--ok, #34d27b); color: var(--ok, #34d27b); background: var(--ok-soft, #12261a); }
+  .d-pin > div { width: min(340px, calc(100vw - 32px)); gap: 14px; }
+  .d-pin .pin-dots { display: flex; justify-content: center; gap: 14px; height: 18px; }
+  .d-pin .pin-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong, #4a4a4a); box-sizing: border-box; }
+  .d-pin .pin-dots span.on { background: var(--ink, #ecebe6); border-color: var(--ink, #ecebe6); }
+  .d-pin .pin-msg { min-height: 20px; margin-top: -6px; text-align: center; font-size: 15px; font-weight: 600; color: var(--alarm, #ff5b4f); }
+  .d-pin .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .d-pin .pin-pad .d-btn { height: 60px; font-size: 24px; letter-spacing: 0; }
+  .d-pin .shake { animation: pin-shake .3s; }
+  @keyframes pin-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
   .d-zone {
     box-sizing: border-box; border: 2px dashed rgba(20, 21, 22, .35); border-radius: 8px; cursor: pointer;
     transition: background .3s, border-color .3s; -webkit-tap-highlight-color: transparent;
@@ -1096,7 +1105,15 @@ class ShipbornPanelCard extends HTMLElement {
     // With a TC90 status bar the logo is the button that shows and hides HA's bars (see _tStatusbar);
     // otherwise edge strips reveal them, catching the pointer only while the bars are hidden.
     const byLogo = this._tc && this._config.items.some((i) => i.type === "statusbar") && this._config.kiosk_toggle !== "edge";
-    this._kioskToggle = byLogo ? () => (hidden() ? show() : hide()) : null;
+    // With `kiosk_pin` the bars only come back after the right code (hiding them again needs none).
+    const pin = this._config.kiosk_pin;
+    this._kioskToggle = byLogo
+      ? async () => {
+          if (!hidden()) return hide();
+          if (pin != null && pin !== "" && !(await this._askPin(String(pin)))) return;
+          if (this._kiosk && hidden()) show();
+        }
+      : null;
     const zones = (byLogo ? [] : [
       { top: 0, left: 0, right: 0, height: "8px" },
       { top: 0, left: 0, bottom: 0, width: "8px" },
@@ -4317,6 +4334,75 @@ class ShipbornPanelCard extends HTMLElement {
       dlg.addEventListener("click", (ev) => ev.target === dlg && done(false)(ev));
       this.shadowRoot.appendChild(dlg);
       yes.focus();
+    });
+  }
+
+  // Dark keypad dialog that asks for a code; resolves true when the code entered equals `pin`.
+  _askPin(pin) {
+    return new Promise((resolve) => {
+      const dlg = h("div", "d d-dlg d-pin");
+      const box = h("div");
+      const t = h("div", "d-ph");
+      t.textContent = "Menu van Home Assistant";
+      const p = h("p");
+      p.textContent = "Voer de code in";
+      const dots = h("div", "pin-dots");
+      const msg = h("div", "pin-msg");
+      const pad = h("div", "pin-pad");
+      let code = "";
+      const draw = () => {
+        dots.replaceChildren(...Array.from({ length: Math.max(pin.length, code.length) }, (_, i) => h("span", i < code.length ? "on" : "")));
+      };
+      const done = (ok) => {
+        removeEventListener("keydown", keys, true);
+        dlg.remove();
+        resolve(ok);
+      };
+      const check = () => {
+        if (code === pin) return done(true);
+        msg.textContent = "Onjuiste code";
+        box.classList.remove("shake");
+        void box.offsetWidth;
+        box.classList.add("shake");
+        code = "";
+        draw();
+      };
+      const press = (k) => {
+        if (k === "←") code = code.slice(0, -1);
+        else if (k === "OK") return check();
+        else if (code.length < 12) {
+          code += k;
+          msg.textContent = "";
+          if (code.length === pin.length && code === pin) return done(true);
+        }
+        draw();
+      };
+      for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "←", "0", "OK"]) {
+        const b = h("button", "d-btn" + (k === "OK" ? " yes" : ""));
+        b.type = "button";
+        b.textContent = k;
+        b.addEventListener("click", (ev) => (ev.stopPropagation(), press(k)));
+        pad.appendChild(b);
+      }
+      const cancel = h("button", "d-btn");
+      cancel.type = "button";
+      cancel.textContent = "Annuleren";
+      cancel.addEventListener("click", (ev) => (ev.stopPropagation(), done(false)));
+      const keys = (ev) => {
+        if (/^[0-9]$/.test(ev.key)) press(ev.key);
+        else if (ev.key === "Backspace") press("←");
+        else if (ev.key === "Enter") press("OK");
+        else if (ev.key === "Escape") done(false);
+        else return;
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      addEventListener("keydown", keys, true);
+      dlg.addEventListener("click", (ev) => ev.target === dlg && done(false));
+      box.append(t, p, dots, msg, pad, cancel);
+      dlg.appendChild(box);
+      draw();
+      this.shadowRoot.appendChild(dlg);
     });
   }
 

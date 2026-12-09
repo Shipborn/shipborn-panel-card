@@ -215,6 +215,19 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - Engine room: *Groep K1* en *Stopcontact* staan nu onder *Stroomvoorziening* (het kopje *Overig* verviel).
 - `tools/interieur_zones.py`: de lampen en `p.motion` uit de ruimtefuncties gehaald, `WEG` voor lampen die anders via *Overig* terugkomen, namen van lampjes uit de YAML blijven staan, en het script schrijft LF-regeleinden (op Windows werd het CRLF). Daarna opnieuw gegenereerd; de plekken op de tekening zijn ongewijzigd.
 
+## 09-12-2026 – code voor het menu van HA (v0.5.59)
+
+- Een tik op het logo linksboven toont de balken van HA pas na een code: nieuwe kaartoptie `kiosk_pin` (tussen aanhalingstekens, anders wordt `0000` het getal 0), op alle 25 kaarten `"0000"` (keuze gebruiker). Venster met cijfertoetsen (`_askPin`): de juiste code opent direct, een foute geeft *Onjuiste code* na OK, *Annuleren* / Esc / tik ernaast sluit. Verbergen kan zonder code; de randstroken (`kiosk_toggle: edge`) hebben geen code.
+- Geen echte beveiliging: de code staat leesbaar in de dashboardconfiguratie, en HA via een andere weg openen kan zonder code. Voor afscherming: gebruikersrechten in HA.
+- Het venster is getest in de demo; het tonen van de balken zelf kan alleen in HA getest worden.
+- Mee in deze commit: aanpassingen aan de verlichting die de gebruiker op 09-12 in het dashboard plakte (daarna is `kiosk_pin` opnieuw op alle kaarten gezet).
+
+## 09-12-2026 (middag) – nieuwe lampen in Galley en Main cabin
+
+- Galley: de ledstrips onder de kastjes zijn `light.g_s_4b_ledstrip` (was `light.g_s_4b_led_kast_d5`, in de HA-export *unavailable*), op de tekening en in het paneel (*Onder kastjes*).
+- Main cabin: het nieuwe spotje op de tekening (x 756, y 501) hoort bij *Dwars 1 (2 spots)* (`light.mc_s_7ab_bank_1_d31`, die knop stuurt meer spots); geen eigen knop. Eerst stond het op `light.mc_5a`, maar dat is groep 5A van de Dining. In de groep *Lounge bank* één nieuwe knop: *Mast Led Ring* = `light.mc_s_7aj_mast_d24` (de ledring om de mast; de gebruiker zette hem als strip op de tekening). De teller van de groep telt hem mee (x/8), ook al zit hij in HA misschien niet in `light.main_cabin_lounge_bank_geheel`; een tik op de groep schakelt alleen de echte groepsleden.
+- Verwerkt in `tools/interieur_zones.py` (galley, main) en opnieuw gegenereerd.
+
 ## Lessen en keuzes die je moet kennen
 
 - **Geen build-stap**: `dist/shipborn-panel-card.js` is de bron. Dat houdt HACS-updates simpel (push = update) en maakt bewerken op elke pc mogelijk zonder Node.
