@@ -51,6 +51,8 @@ LEAK = {
     "fp": ("binary_sensor.fp_waterleaksensor_laag_water_leak", "binary_sensor.fp_waterleaksensor_hoog_water_leak"),
 }
 SCHROEFAS = "binary_sensor.engine_room_leak_schroefas_water_leak"
+# Lamps on the plan without a button in the room panel (label, light), per room: kept on the plan when regenerating.
+PLAN_ONLY = {"Main cabin": [("Spotje (5A)", "light.mc_5a")]}
 # Lights taken off the plan in the layout editor (08-12-2026): left out of the panels and of "Overig" as well.
 WEG = {"light.0xa4c138066737a09a", "light.er_0a", "light.er_0b"}
 
@@ -350,7 +352,7 @@ def main(p):
     p.title("Zithoek – verlichting")
     p.group("Lounge bank", "light.main_cabin_lounge_bank_geheel",
             [("Tafel (2 spots)", "light.mc_s_7a_tafel_d25"), ("Dwars 1 (2 spots)", "light.mc_s_7ab_bank_1_d31"),
-             ("Dwars 2 (2 spots)", "light.mc_s_7ac_bank_2_d30"), ("Bank 1 (spot)", "light.mc_s_7ad_bank_3_d29"),
+             ("Dwars 2 (spot)", "light.mc_s_7ac_bank_2_d30"), ("Bank 1 (spot)", "light.mc_s_7ad_bank_3_d29"),
              ("Bank 2 (spot)", "light.mc_s_7ae_bank_4_d28"), ("Bank 3 (spot)", "light.mc_s_7af_bank_5_d27"),
              ("Bank 4 (spot)", "light.mc_s_7ag_bank_6_d26"),
              ("Mast Led Ring", "light.mc_s_7aj_mast_d24")])
@@ -543,6 +545,7 @@ def room_lamps(r, p):
         if m and m.group(2) not in seen:
             seen.add(m.group(2))
             rows.append((m.group(1).strip('"'), m.group(2)))
+    rows += [(l, e) for l, e in PLAN_ONLY.get(r["label"], []) if e not in seen]
     if not rows:
         return []
     if r["outline"]:
