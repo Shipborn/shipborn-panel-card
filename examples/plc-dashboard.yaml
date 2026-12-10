@@ -354,9 +354,9 @@ views:
                 - { entity: light.mc_s_5c_plint_d14, points: [[636, 496], [636, 446]], label: Plinten kast }
                 - { entity: light.mc_s_5a_d_lr_d18, x: 735, y: 505, label: Scheiding lounge }
                 - { entity: light.mc_s_5b_raam_kast_d13, x: 698, y: 401, label: Kast + patrijspoort }
-                - { entity: light.mc_s_5c_plint_d14, points: [[629, 452], [629, 435]], label: Plinten kast }
-                - { entity: light.mc_s_5c_plint_d14, points: [[629, 473], [629, 456]], label: Plinten kast }
-                - { entity: light.mc_s_5c_plint_d14, points: [[629, 495], [629, 478]], label: Plinten kast }
+                - { entity: light.mc_s_5b_raam_kast_d13, points: [[629, 452], [629, 435]], label: Plinten kast }
+                - { entity: light.mc_s_5b_raam_kast_d13, points: [[629, 473], [629, 456]], label: Plinten kast }
+                - { entity: light.mc_s_5b_raam_kast_d13, points: [[629, 495], [629, 478]], label: Plinten kast }
           - type: zone
             points: [[590, 549], [735, 549], [735, 634], [640, 642], [590, 642]]
             label_at: [596, 555]
@@ -937,7 +937,44 @@ views:
                   dial: { label: Gashendel, entity: sensor.wago_hcs_controls_wago_hcs_controls_lever_position, min: -100, max: 100, unit: "%", decimals: 0, width: 240, when: [cyclus, cyclus2], ok_within: 5, ok_text: "Binnen ±5 % – veilig door naar de volgende stap", bad_text: "5 % of meer – nog niet verder" }
                   buttons:
                     - { label: Afbreken, value: abort, style: plain, when: [confirm, cyclus, cyclus2] }
-                    - { label: Kalibreren, placeholder: &kalibratie_tekst "Gashendel kalibreren: deze procedure wordt nog gebouwd. Hier komen straks de stappen om de gashendel te kalibreren.", when: cyclus2 }
+                    # Gashendel kalibreren: script.gashendel_kalibreren (generated automations/gashendel_kalibreren.yaml), eigen venster
+                    # bovenop Start Diesel; daarna hier Doorgaan. Het venster (&kalibratie_progress) gebruikt ook de knop op Diesel.
+                    - label: Kalibreren
+                      when: cyclus2
+                      tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.gashendel_kalibreren } }
+                      progress: &kalibratie_progress
+                        entity: input_text.gashendel_kalibreren_status
+                        script: script.gashendel_kalibreren
+                        title: Gashendel kalibreren
+                        wide: true
+                        closable: false        # geen Sluiten zolang het script loopt; stoppen kan met Afbreken
+                        stay: true             # blijft na afloop open: de bediener sluit zelf
+                        done: "Gashendel gekalibreerd. Sluit het kastje weer af met de sleutel."
+                        aborted: "Afgebroken. Er is niets geschakeld; sluit het kastje als het open is."
+                        steps:
+                          voorbereiden:
+                            label: Voorbereiden
+                            confirm: "Haal de gashendel door het hele bereik (helemaal naar achter en helemaal naar voor) en zet hem daarna in het midden. Tik op Gedaan."
+                            ok: "Gashendel staat in het midden."
+                            caption: { confirm: ACTIE }
+                            image: /local/Manuals/Gashendel/GashendelKastje.jpeg
+                            aside: { title: Benodigdheden, items: [Kleine platte schroevendraaier, Sleutel van de schakelkast] }
+                            dial: { label: Gashendel, entity: sensor.wago_hcs_controls_wago_hcs_controls_lever_position, min: -100, max: 100, unit: "%", decimals: 1, width: 200 }
+                            buttons:
+                              - { label: Afbreken, value: abort, style: plain }
+                              - { label: Gedaan, value: done }
+                          # groen binnen ±1,5 %; Gedaan kan ook bij rood (lukt 0 niet helemaal, dan controleert Start Diesel daarna nog)
+                          level:
+                            label: Nulpunt instellen (LEVEL)
+                            confirm: "Open het kastje met de sleutel. Draai met de schroevendraaier aan het schroefje LEVEL tot de waarde zo dicht mogelijk bij 0 staat. Niet aan SPAN draaien. Tik op Gedaan."
+                            caption: { confirm: ACTIE }
+                            image:
+                              - { src: /local/Manuals/Gashendel/GashendelKastjeOpen.jpeg, caption: 1. Kastje open }
+                              - { src: /local/Manuals/Gashendel/AdjustmentScrew.jpeg, caption: 2. Schroefje LEVEL }
+                            dial: { label: Gashendel, entity: sensor.wago_hcs_controls_wago_hcs_controls_lever_position, min: -100, max: 100, unit: "%", decimals: 1, width: 200, ok_within: 1.5, ok_text: "Binnen ±1,5 % – goed", bad_text: "1,5 % of meer – verder draaien aan LEVEL" }
+                            buttons:
+                              - { label: Afbreken, value: abort, style: plain }
+                              - { label: Gedaan, value: done }
                     - { label: Doorgaan, value: door, when: [confirm, cyclus, cyclus2] }
                 vaar: { label: Vaarmodus kiezen, confirm: "Kies de vaarmodus.", opnieuw: "De vaarmodus reageert niet: na 20 s geen terugmelding. Kies opnieuw of breek af.", busy: "Wacht tot de vaarmodus actief is …", ok: "Vaarmodus actief.", caption: { confirm: KEUZE, opnieuw: GEEN REACTIE }, buttons: [{ label: Diesel, value: diesel, when: [confirm, opnieuw] }, { label: Zeilen, value: zeilen, when: [confirm, opnieuw] }, { label: Anker, value: anker, when: [confirm, opnieuw] }, { label: Afbreken, value: abort, style: plain, when: [confirm, opnieuw] }] }
           # Stop Diesel: script.diesel_stoppen (generated automations/diesel_stoppen.yaml), zelfde statushelper als Start Diesel.
@@ -979,8 +1016,8 @@ views:
           - { type: text, x: 1130, y: 856, width: 112, entity: sensor.wago_hcs_controls_wago_hcs_controls_speed_setpoint, mono: true, font_size: 14, decimals: 0, unit: rpm }
           - { type: text, x: 984, y: 879, width: 120, text: True speed, font_size: 13, color: "var(--ink-muted, #a3a29c)" }
           - { type: text, x: 1130, y: 878, width: 112, entity: sensor.engine_room_main_engine_me_rpm, mono: true, font_size: 14, decimals: 0, unit: rpm }
-          # kalibratie van de gashendel: losse procedure (nog een placeholder); ook op te roepen vanuit Start Diesel (Kalibreren)
-          - { type: pushbutton, x: 984, y: 1051, width: 258, height: 40, label: Gashendel kalibreren, font_size: 14, placeholder: *kalibratie_tekst }
+          # kalibratie van de gashendel: script.gashendel_kalibreren; ook op te roepen vanuit Start Diesel (Kalibreren)
+          - { type: pushbutton, x: 984, y: 1051, width: 258, height: 40, label: Gashendel kalibreren, font_size: 14, tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.gashendel_kalibreren } }, progress: *kalibratie_progress }
           - { type: indicator, x: 984, y: 911, label: Contact, entity: binary_sensor.diesel_contact, font_size: 14 }   # contact van de Volvo (generated automations/diesel_contact.yaml)
           - { type: indicator, x: 1117, y: 911, label: Running, entity: binary_sensor.wago_hcs_controls_wago_hcs_controls_diesel_running, font_size: 14 }
           - { type: indicator, x: 984, y: 939, label: Neutraal, entity: binary_sensor.wago_hcs_controls_wago_hcs_controls_diesel_clutch_ntr, font_size: 14 }

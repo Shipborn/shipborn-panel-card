@@ -16,6 +16,7 @@ HA-code die bij het dashboard hoort. Deze map gaat mee in git; Home Assistant le
 | `script_diesel_stoppen.yaml` / `diesel_stoppen.yaml` | Het script achter *Stop Diesel*: om te plakken / als package. |
 | `script_vaarmodus_kiezen.yaml`, `automation_vaarmodus_haven.yaml` / `vaarmodus.yaml` | Vaarmodus Haven, Anker en Zeilen: script en automation om te plakken / alles als package met de helper. |
 | `diesel_contact.yaml` | Sensor `binary_sensor.diesel_contact`: contact van de Volvo aan zolang er motordata binnenkomt. Voor `configuration.yaml`. |
+| `script_gashendel_kalibreren.yaml` / `gashendel_kalibreren.yaml` | Het script achter *Gashendel kalibreren*: om te plakken / als package met `input_text.gashendel_kalibreren_status`. |
 | `script_vaarmodus_elektrisch.yaml` | Elektrisch kiezen met controle van de DC-bus, klaar om te plakken. |
 
 ## Energy Inverters (DC-bus) opstarten en afsluiten
@@ -109,7 +110,7 @@ Knop *Start Diesel* op Voortstuwing (in plaats van *Prepair Volvo Start*) en op 
 1. **Systemen voorbereiden**: het venster toont inlaat, uitlaat, wierpot aft (front niet: die is voor de generator), zeewaterpomp glycol, koelwaterflow (≥ 2,5), compressor en compressordruk (≥ 3 bar). Staat niet alles goed, dan start *Voorbereiden* `automation.prepvolvostart`; het script gaat verder zodra alles groen is.
 2. **Motor starten**: foto `VolvoAanUit.jpeg`. Het script wacht onbeperkt op `…diesel_running`, dan 2 s.
 3. **Noodstop**, alleen als het alarm *001 Emergency Stop* actief is (lijst `alarms` van `sensor.er_alarm_status_active_alarms`): foto `Volvohandle.jpeg` en de knop *Alarmen resetten* (`button.…reset_main_2`, zoals op het alarmscherm). Het script gaat vanzelf verder zodra het alarm weg is.
-4. **Gashendel neutraal**: eerst de opdracht de hendel neutraal te zetten, met *Doorgaan*. Wijkt `…lever_position` dan hooguit 4 % af, dan gaat het meteen verder. Anders: de hendel door het volle bereik halen (achter, voor, neutraal), met rechts een live klok en een groot vak: groen *Binnen ±5 % – veilig door* of rood. *Doorgaan* met < 5 % gaat verder; anders nogmaals de cyclus, nu ook met *Kalibreren*. Kalibreren is een losse procedure (knop *Gashendel kalibreren* op de Diesel-pagina, nu een placeholder).
+4. **Gashendel neutraal**: eerst de opdracht de hendel neutraal te zetten, met *Doorgaan*. Wijkt `…lever_position` dan hooguit 4 % af, dan gaat het meteen verder. Anders: de hendel door het volle bereik halen (achter, voor, neutraal), met rechts een live klok en een groot vak: groen *Binnen ±5 % – veilig door* of rood. *Doorgaan* met < 5 % gaat verder; anders nogmaals de cyclus, nu ook met *Kalibreren*. *Kalibreren* opent het venster van *Gashendel kalibreren* (zie hieronder) bovenop Start Diesel; daarna tikt de bediener hier op *Doorgaan*.
 5. **Vaarmodus kiezen**: *Diesel*, *Zeilen* of *Anker* (verplicht). Na 20 s zonder terugmelding opnieuw kiezen of afbreken.
 6. 1 s *Diesel online*, daarna sluit het venster.
 
@@ -127,6 +128,16 @@ Knop *Stop Diesel* onder *Start Diesel*, op Voortstuwing en Diesel. Zelfde helpe
 4. Het venster blijft open met *Diesel gestopt*. Alleen na Haven is er de knop *Inlaat en uitlaat dicht*; na Elektrisch, Anker of Zeilen niet. De bediener sluit het venster zelf.
 
 **Installeren:** een nieuw script met `script_diesel_stoppen.yaml` (entiteit `script.diesel_stoppen`).
+
+## Gashendel kalibreren
+
+Knop *Gashendel kalibreren* op Diesel (vak *Status aandrijving*) en *Kalibreren* in Start Diesel (stap *Gashendel neutraal*, als de hendel na twee keer het bereik doorlopen nog 5 % of meer afwijkt). Het script schakelt niets: het volgt alleen de bediener, en afbreken zet dus ook niets terug. Zolang het script loopt is er geen *Sluiten*; na afloop blijft het venster open tot de bediener het sluit.
+
+1. **Voorbereiden**: foto `GashendelKastje.jpeg` op een halve breedte, met ernaast de benodigdheden (kleine platte schroevendraaier, sleutel van de schakelkast), en een live klok van de gashendel (`…lever_position`). Hendel door het hele bereik halen en in het midden zetten, dan *Gedaan*.
+2. **Nulpunt instellen (LEVEL)**: foto's `GashendelKastjeOpen.jpeg` en `AdjustmentScrew.jpeg` naast elkaar, live klok met een groen vak binnen ±1,5 % (anders rood). Kastje openen met de sleutel, schroefje *LEVEL* draaien tot de waarde zo dicht mogelijk bij 0 staat; niet aan *SPAN* draaien. *Gedaan* kan ook als het vak nog rood is (Start Diesel controleert daarna nog).
+3. Het venster toont *Gashendel gekalibreerd. Sluit het kastje weer af met de sleutel.*
+
+**Installeren:** helper *Tekst* met naam `Gashendel kalibreren status`, maximale lengte **255**, entiteit `input_text.gashendel_kalibreren_status`; daarna een nieuw script met `script_gashendel_kalibreren.yaml` (entiteit `script.gashendel_kalibreren`). Foto's `GashendelKastje.jpeg`, `GashendelKastjeOpen.jpeg` en `AdjustmentScrew.jpeg` in `/homeassistant/www/Manuals/Gashendel/` (hoofdlettergevoelig). De foto's staan niet in git; lokaal staan ze in `www/Manuals/Gashendel/` van de dagmap (voor de demo).
 
 ## Installeren in Home Assistant
 

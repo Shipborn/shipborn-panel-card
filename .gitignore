@@ -1,4 +1,11 @@
 .DS_Store
 .claude/
-# handleidingen van leveranciers: alleen lokaal en in HA, niet in git
+# handleidingen en foto's van leveranciers/het schip: alleen lokaal en in HA, niet in git
 www/Manuals/**/*.pdf
+www/Manuals/**/*.jpg
+www/Manuals/**/*.jpeg
+www/Manuals/**/*.png
+www/Manuals/**/*.webp
+www/Manuals/**/*.JPG
+www/Manuals/**/*.JPEG
+www/Manuals/**/*.PNG

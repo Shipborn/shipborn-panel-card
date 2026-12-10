@@ -1,0 +1,53 @@
+# Plakken in HA: Instellingen → Automatiseringen en scènes → Scripts → + Script toevoegen →
+# Nieuw script maken → ⋮ (rechtsboven) → Bewerken in YAML → alles vervangen door dit bestand → Opslaan.
+# De entiteit moet script.gashendel_kalibreren heten (volgt uit de alias; controleer na opslaan).
+# Eerst de helper maken: Tekst, naam "Gashendel kalibreren status", max. lengte 255
+# (entiteit input_text.gashendel_kalibreren_status).
+# Foto's: GashendelKastje.jpeg, GashendelKastjeOpen.jpeg en AdjustmentScrew.jpeg in /homeassistant/www/Manuals/Gashendel/.
+# Bron: gashendel_kalibreren.yaml (package; daar staat ook de uitleg van de stappen en de status). Pas beide aan.
+
+alias: Gashendel kalibreren
+description: >-
+  Loopt met de bediener het kalibreren van de gashendel door: hendel door het bereik en in het midden, kastje
+  openen en met het schroefje LEVEL de waarde op 0 zetten. Schakelt zelf niets. Status in input_text.gashendel_kalibreren_status.
+icon: mdi:tune-vertical
+mode: single
+max_exceeded: silent   # tweede start tijdens een lopende run wordt genegeerd
+variables:
+  status: input_text.gashendel_kalibreren_status
+  plan: "voorbereiden,level"
+sequence:
+  # ---------- 1. benodigdheden pakken, hendel door het bereik en in het midden zetten ----------
+  - action: input_text.set_value
+    target: { entity_id: "{{ status }}" }
+    data: { value: "{{ plan }}:voorbereiden:confirm" }
+  - wait_template: "{{ states(status) in [plan ~ ':voorbereiden:done', plan ~ ':voorbereiden:abort'] }}"
+  - if:
+      - condition: template
+        value_template: "{{ states(status) == plan ~ ':voorbereiden:abort' }}"
+    then:
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:voorbereiden:aborted" }
+      - stop: Afgebroken door de bediener
+  - action: input_text.set_value
+    target: { entity_id: "{{ status }}" }
+    data: { value: "{{ plan }}:voorbereiden:ok" }
+  - delay: 1
+
+  # ---------- 2. kastje open, schroefje LEVEL tot de waarde zo dicht mogelijk bij 0 staat (live klok in het venster) ----------
+  - action: input_text.set_value
+    target: { entity_id: "{{ status }}" }
+    data: { value: "{{ plan }}:level:confirm" }
+  - wait_template: "{{ states(status) in [plan ~ ':level:done', plan ~ ':level:abort'] }}"
+  - if:
+      - condition: template
+        value_template: "{{ states(status) == plan ~ ':level:abort' }}"
+    then:
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:level:aborted" }
+      - stop: Afgebroken door de bediener
+  - action: input_text.set_value
+    target: { entity_id: "{{ status }}" }
+    data: { value: "{{ plan }}::complete" }

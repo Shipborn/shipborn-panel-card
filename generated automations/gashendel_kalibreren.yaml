@@ -1,0 +1,76 @@
+# Gashendel kalibreren – TC90
+#
+# Package voor Home Assistant: een statushelper en een script. De knop "Gashendel kalibreren" (Diesel) en
+# "Kalibreren" in Start Diesel starten dit script; de Shipborn Panel Card toont de stappen met foto's en een live
+# klok van de gashendel (sensor.wago_hcs_controls_wago_hcs_controls_lever_position) aan de hand van
+# input_text.gashendel_kalibreren_status.
+# Zonder packages: script_gashendel_kalibreren.yaml in de UI plakken en de helper in de UI maken (zie README.md).
+# Houd dat bestand gelijk met dit bestand.
+#
+# Stappen (plan, vaste volgorde):
+#   voorbereiden  foto van het gashendelkastje met de benodigdheden (kleine platte schroevendraaier, sleutel van de
+#                 schakelkast); hendel door het hele bereik halen en in het midden zetten. Live klok van de hendel.
+#                 Wacht op Gedaan of Afbreken.
+#   level         foto's van het open kastje en van het schroefje LEVEL (Kwant Controls, 4..20 mA); kastje openen
+#                 met de sleutel en LEVEL draaien tot de waarde zo dicht mogelijk bij 0 staat (groen binnen ±1,5 %).
+#                 SPAN niet verdraaien. Wacht op Gedaan of Afbreken; Gedaan kan ook als het vak nog rood is.
+# Het script schakelt niets: het volgt alleen de bediener. Afbreken zet dus ook niets terug.
+# De knop staat op Diesel (Status aandrijving) en als Kalibreren in Start Diesel (stap Gashendel neutraal).
+#
+# Status (input_text.gashendel_kalibreren_status) = "<plan>:<stap>:<toestand>"
+#   toestand  confirm   wacht op de bediener; de kaart schrijft "<plan>:<stap>:done" of "<plan>:<stap>:abort" terug
+#             ok / aborted / complete   zoals bij de andere procedures
+
+input_text:
+  gashendel_kalibreren_status:
+    name: Gashendel kalibreren status
+    max: 255
+    initial: ""          # na een herstart leeg
+
+script:
+  gashendel_kalibreren:
+    alias: Gashendel kalibreren
+    description: >-
+      Loopt met de bediener het kalibreren van de gashendel door: hendel door het bereik en in het midden, kastje
+      openen en met het schroefje LEVEL de waarde op 0 zetten. Schakelt zelf niets. Status in input_text.gashendel_kalibreren_status.
+    icon: mdi:tune-vertical
+    mode: single
+    max_exceeded: silent   # tweede start tijdens een lopende run wordt genegeerd
+    variables:
+      status: input_text.gashendel_kalibreren_status
+      plan: "voorbereiden,level"
+    sequence:
+      # ---------- 1. benodigdheden pakken, hendel door het bereik en in het midden zetten ----------
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:voorbereiden:confirm" }
+      - wait_template: "{{ states(status) in [plan ~ ':voorbereiden:done', plan ~ ':voorbereiden:abort'] }}"
+      - if:
+          - condition: template
+            value_template: "{{ states(status) == plan ~ ':voorbereiden:abort' }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:voorbereiden:aborted" }
+          - stop: Afgebroken door de bediener
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:voorbereiden:ok" }
+      - delay: 1
+
+      # ---------- 2. kastje open, schroefje LEVEL tot de waarde zo dicht mogelijk bij 0 staat (live klok in het venster) ----------
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:level:confirm" }
+      - wait_template: "{{ states(status) in [plan ~ ':level:done', plan ~ ':level:abort'] }}"
+      - if:
+          - condition: template
+            value_template: "{{ states(status) == plan ~ ':level:abort' }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:level:aborted" }
+          - stop: Afgebroken door de bediener
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}::complete" }

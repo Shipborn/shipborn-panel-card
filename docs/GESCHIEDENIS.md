@@ -228,6 +228,14 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - Main cabin: het nieuwe spotje op de tekening (x 756, y 501) is `light.mc_5a` (de gebruiker koppelde het zelf; Claude hing het eerst per vergissing aan Dwars 1 en Dwars 2). Op de tekening heet het *Spotje (5A)*; het heeft geen eigen knop in het paneel. Het script houdt zo'n lampje vast via `PLAN_ONLY` (anders verdwijnt een lampje zonder knop bij opnieuw genereren). *Dwars 2 (spot)* is weer zoals het was. In de groep *Lounge bank* één nieuwe knop: *Mast Led Ring* = `light.mc_s_7aj_mast_d24` (de ledring om de mast; de gebruiker zette hem als strip op de tekening). De teller van de groep telt hem mee (x/8), ook al zit hij in HA misschien niet in `light.main_cabin_lounge_bank_geheel`; een tik op de groep schakelt alleen de echte groepsleden.
 - Verwerkt in `tools/interieur_zones.py` (galley, main) en opnieuw gegenereerd.
 
+## 10-12-2026 – gashendel kalibreren
+
+- (v0.5.60) De placeholder *Gashendel kalibreren* is een procedure geworden, op dezelfde manier gebouwd als Start Diesel, Generator en Energy Inverters: HA-script `script.gashendel_kalibreren` met statushelper, en het voortgangsvenster in de kaart. Twee stappen: hendel door het bereik en in het midden (foto van het kastje, benodigdheden ernaast), daarna het schroefje LEVEL op de Kwant Controls-omzetter tot de waarde ≈ 0 (twee foto's, groen binnen ±1,5 %). Beide met een live klok van de hendel. Het script schakelt niets; het is er voor de gelijke werkwijze en zodat elk scherm dezelfde voortgang ziet.
+- Bereikbaar via de knop op Diesel en via *Kalibreren* in Start Diesel (het venster opent bovenop Start Diesel; daarna *Doorgaan*).
+- Kaart: `image` als lijst en `aside` op een stap; een stapknop met `progress` opent het venster van een lopend script.
+- Foto's en PDF's onder `www/Manuals/` staan sindsdien niet meer in git (wens gebruiker).
+- Mee in deze commit: de lampen *Plinten kast* in de Main cabin hangen aan `light.mc_s_5b_raam_kast_d13` (bewuste wijziging van de gebruiker van 09-12).
+
 ## Lessen en keuzes die je moet kennen
 
 - **Geen build-stap**: `dist/shipborn-panel-card.js` is de bron. Dat houdt HACS-updates simpel (push = update) en maakt bewerken op elke pc mogelijk zonder Node.

@@ -3,7 +3,7 @@
  * Console-style control panels (buttons with status LEDs, emergency stops,
  * throttle levers, knobs, embedded screens) for Home Assistant dashboards.
  */
-const VERSION = "0.5.59";
+const VERSION = "0.5.60";
 
 const LED_COLORS = {
   green: "#35d07f",
@@ -694,12 +694,20 @@ const TC_STYLE =
   .tc-progress-watch { margin-bottom: var(--space-2); }
   .tc-pw, .tc-pw-l, .tc-pw-r { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; align-items: center; }
   .tc-pw-l { gap: 0; }
-  .tc-progress-acts[hidden], .tc-progress-img[hidden], .tc-progress-watch[hidden] { display: none; }
+  .tc-progress-acts[hidden], .tc-progress-media[hidden], .tc-progress-watch[hidden] { display: none; }
+  .tc-progress-media { display: flex; gap: var(--space-3); width: 100%; justify-content: center; align-items: flex-start; }
+  .tc-progress-media.is-row > * { flex: 1 1 0; min-width: 0; }
+  .tc-progress-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tc-progress-fig .caption { text-align: center; }
+  .tc-progress-aside { align-self: stretch; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); text-align: left; }
+  .tc-progress-aside ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+  .tc-progress-aside p { margin: 0; }
   .tc-progress-img { max-width: 100%; max-height: 38vh; object-fit: contain; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); }
   .tc-dialog.tc-progress-wide { width: 900px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow: auto; }
   .tc-progress-wide .tc-pw { display: grid; grid-template-columns: 320px 1fr; align-items: start; gap: var(--space-4); }
   .tc-progress-wide .tc-progress li { padding: 6px var(--space-3); }
   .tc-progress-wide .tc-progress-img { max-height: 46vh; }
+  .tc-progress-wide .tc-progress-media.is-row .tc-progress-img { max-height: 34vh; }
   @media (max-width: 700px) { .tc-progress-wide .tc-pw { grid-template-columns: 1fr; } }
   .tc-btn:disabled { opacity: .45; cursor: default; }
   .tc-web { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; }
@@ -2322,6 +2330,8 @@ class ShipbornPanelCard extends HTMLElement {
   // script waits for it), `choice` / `tap_action` work as on a pushbutton (e.g. open another start window);
   // `when` = the states in which the button shows (default confirm, fix). `watch` = lines that stay visible
   // (e.g. a pump that must keep running); `image` on a step = photo shown while that step is current.
+  // `image` may be a list (photos side by side; an entry is a path or { src, caption }); `aside: { title, items, text }`
+  // on a step = a box next to the photo (the photo then takes half the width), e.g. the tools needed.
   // `watch` on a step = lines shown only while that step is current (instead of the window's `watch`); `value: true` on a
   // watch line shows the live value. A step button with `placeholder` only says it is not connected yet.
   // `dial` on a step = a live dial (options as the dial item) on the right, in the states listed in its `when`;
@@ -2338,14 +2348,15 @@ class ShipbornPanelCard extends HTMLElement {
     dlg.dataset.tcTheme = this._theme || "nacht";
     const box = h("div", "tc-dialog tc-check" + (wide ? " tc-progress-wide" : ""));
     box.innerHTML = '<div class="title"></div><div class="tc-pw"><div class="tc-pw-l"><ul class="tc-check-list tc-progress-watch"></ul>' +
-      '<ul class="tc-check-list tc-progress"></ul></div><div class="tc-pw-r"><img class="tc-progress-img" alt="" hidden>' +
+      '<ul class="tc-check-list tc-progress"></ul></div><div class="tc-pw-r"><div class="tc-progress-media" hidden></div>' +
       '<p class="body tc-choice-note"></p><div class="tc-dialog-btns tc-progress-acts" hidden></div>' +
       '<div class="tc-dialog-btns"><button type="button" class="tc-btn label"></button><button type="button" class="tc-btn tc-btn-danger label" hidden></button>' +
       '<button type="button" class="tc-btn tc-btn-primary label" hidden></button></div></div></div>';
     box.querySelector(".title").textContent = p.title || b.choice?.title || b.label || "";
     const list = box.querySelector(".tc-progress");
     const watchList = box.querySelector(".tc-progress-watch");
-    const img = box.querySelector(".tc-progress-img");
+    const media = box.querySelector(".tc-progress-media");
+    let mediaKey = null;
     const note = box.querySelector(".tc-choice-note");
     const acts = box.querySelector(".tc-progress-acts");
     const [close, rollback, wait] = box.querySelector(".tc-dialog-btns:not(.tc-progress-acts)").children;
@@ -2448,10 +2459,39 @@ class ShipbornPanelCard extends HTMLElement {
       const ended = !!endCfg && [].concat(endCfg.when || ["aborted", "rolled_back"]).includes(st) && [].concat(endCfg.if || endCfg).every((c) => activeOf(hass, c.entity, c));
       note.textContent = ended && endCfg.text ? `${msg} ${endCfg.text}` : msg;
       note.className = "body tc-choice-note" + (st === "complete" || st === "ok" ? " is-ok" : (st === "timeout" && !late) || st === "unavailable" || st === "aborted" ? " is-bad" : late || back || user ? " is-warn" : "");
-      // photo of the current step (not after the end)
-      const src = st !== "complete" && st !== "aborted" && !back ? step.image : null;
-      if (src) { if (img.getAttribute("src") !== src) img.src = src; img.hidden = false; }
-      else img.hidden = true;
+      // photo(s) of the current step and the aside box (not after the end); rebuilt only when the step changes
+      const live = st !== "complete" && st !== "aborted" && !back;
+      const srcs = live ? [].concat(step.image || []) : [];
+      const side = live ? step.aside : null;
+      const mk = srcs.length || side ? plan + ":" + cur : null;
+      if (mk !== mediaKey) {
+        mediaKey = mk;
+        const parts = srcs.map((x) => {
+          const o = typeof x === "string" ? { src: x } : x || {};
+          const fig = h("figure", "tc-progress-fig");
+          const im = h("img", "tc-progress-img");
+          im.src = o.src || "";
+          im.alt = o.caption || "";
+          fig.appendChild(im);
+          if (o.caption) { const c = h("figcaption", "caption"); c.textContent = o.caption; fig.appendChild(c); }
+          return fig;
+        });
+        if (side) {
+          const a = h("div", "tc-progress-aside body");
+          const cfg = typeof side === "string" ? { text: side } : side;
+          if (cfg.title) { const t = h("div", "label"); t.textContent = cfg.title; a.appendChild(t); }
+          if (cfg.items?.length) {
+            const ul = h("ul");
+            for (const it of cfg.items) { const li = h("li"); li.textContent = it; ul.appendChild(li); }
+            a.appendChild(ul);
+          }
+          if (cfg.text) { const t = h("p"); t.textContent = cfg.text; a.appendChild(t); }
+          parts.push(a);
+        }
+        media.replaceChildren(...parts);
+        media.className = "tc-progress-media" + (parts.length > 1 ? " is-row" : "");
+        media.hidden = !parts.length;
+      }
       // live dial of the current step (e.g. the lever position), above the text
       const dcfg = step.dial && [].concat(step.dial.when || ["confirm", "fix"]).includes(st) ? step.dial : null;
       const dk = dcfg ? plan + ":" + cur : null;
@@ -2504,6 +2544,7 @@ class ShipbornPanelCard extends HTMLElement {
               this._checklist({ label: x.label, checklist: { title: x.label, text: typeof x.placeholder === "string" ? x.placeholder : "Nog niet gekoppeld: deze knop schakelt nog niets.", items: [], close: "Sluiten" }, tap_action: { action: "none" } });
             else if (x.choice) this._progressBusy(x) ? this._progress(x, null) : this._choice(x);
             else if (x.tap_action) {
+              if (x.progress && this._progressBusy(x)) return this._progress(x, null); // already running: just show it
               const prev2 = x.progress && this._hass.states[x.progress.entity];
               if ((await this._handleAction(x, x.tap_action, el)) === false) return;
               if (x.close) done();
