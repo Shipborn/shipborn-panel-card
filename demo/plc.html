@@ -157,6 +157,7 @@
       for (const [k, ac, cw, err] of [["compressor_engine_room", "on", 7.4, "OK"], ["crew_cabin", "off", 7.9, "OK"], ["deck_lounge", "on", 8.1, "OK"], ["galley", "off", 8.0, "OK"],
         ["guest_cabin", "on", 7.6, "OK"], ["main_cabin", "on", 7.7, "A02"], ["owners_cabin", "on", 7.5, "OK"], ["owners_cabin_bad", "off", 7.8, "bA11"]]) {
         states[`binary_sensor.webasto_bluecool_noder_${k}_ac_status`] = st(ac);
+        states[`switch.webasto_bluecool_noder_${k}_ac`] = st(ac); // airco aan/uit (ook Alle hutten aan / uit)
         states[`sensor.webasto_bluecool_connect_${k}_cold_water_temperature`] = st(cw, { unit_of_measurement: "°C" });
         states[`sensor.webasto_bluecool_connect_${k}_error_code`] = st(err);
       }
@@ -183,9 +184,9 @@
           const id = data.entity_id || "";
           const push = () => (el.hass = { ...hass, states: { ...states } });
           const setLight = (e, on, pct) => (states[e] = e.startsWith("light.") ? lit(on, pct ?? Math.round((states[e]?.attributes?.brightness ?? 153) / 2.55)) : st(on ? "on" : "off"));
-          const targets = ocGroups[id] || [id];
-          if (/^(homeassistant|light|switch)$/.test(domain) && /^turn_(on|off)$|^toggle$/.test(service) && states[id]) {
-            const on = service === "toggle" ? states[id].state !== "on" : service === "turn_on";
+          const targets = ocGroups[id] || [].concat(id); // a list of entities (e.g. airco alle hutten) switches them all
+          if (/^(homeassistant|light|switch)$/.test(domain) && /^turn_(on|off)$|^toggle$/.test(service) && targets.every((e) => states[e])) {
+            const on = service === "toggle" ? states[targets[0]].state !== "on" : service === "turn_on";
             targets.forEach((e) => setLight(e, on, data.brightness_pct));
             syncGroups();
             setTimeout(push, 300);

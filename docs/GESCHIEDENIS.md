@@ -249,6 +249,11 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - Op verzoek: Generator opstarten en afsluiten kunnen voor tests zonder de stappen met de DC-bus. Het veld `test: true` op de scripts maakt het plan kort (opstarten: mainswitch, wierpot front, generator starten; afsluiten: alleen generator uit). Twee oranje knoppen alleen op de pagina Generator, met een waarschuwing in het Ja/Nee-venster; op Voortstuwing niet.
 - De switches naar de omvormers horen bij de DC-bus en vallen in de test ook weg (keuze van Claude); de mainswitch (direct van wal) en de wierpot blijven.
 
+## 14-12-2026 (middag) – airco alle hutten aan / uit
+
+- Op verzoek: op Klimaat › Instellingen kan de airco van alle hutten in één keer aan of uit. Het vak *Handleidingen* heet nu *Overig* en heeft de knoppen *Alle hutten aan* en *Alle hutten uit*, met Ja/Nee. Geen overzicht, alleen de knoppen (wens gebruiker).
+- Keuze van Claude: alleen de zeven units van de ruimtes; de Compressor ER (machinekamer) heeft zijn eigen vak en doet niet mee. Een bolletje op *aan* toont of er minstens één airco aan staat.
+
 ## Lessen en keuzes die je moet kennen
 
 - **Geen build-stap**: `dist/shipborn-panel-card.js` is de bron. Dat houdt HACS-updates simpel (push = update) en maakt bewerken op elke pc mogelijk zonder Node.
