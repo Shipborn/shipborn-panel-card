@@ -13,9 +13,17 @@ description: >-
 icon: mdi:engine
 mode: single
 max_exceeded: silent   # tweede start tijdens een lopende run wordt genegeerd
+fields:
+  test:
+    name: Test zonder DC-bus
+    description: >-
+      Alleen voor testen: sla alle stappen met de DC-bus over (DC-bus aan, Charge batteries uit, switches naar de omvormers, walstroom-drive uit, generator-drive aan, accu laden).
+    selector: { boolean: {} }
+    default: false
 variables:
   status: input_text.generator_opstarten_status
-  plan: "main,wierpot,dc,lad_uit,omv,start,wal_uit,gen,laden"
+  testmodus: "{{ test is defined and test in [true, 'true', 'on', 1] }}"
+  plan: "{{ 'main,wierpot,start' if testmodus else 'main,wierpot,dc,lad_uit,omv,start,wal_uit,gen,laden' }}"
   wierpot: valve.er_ventielblok_1tm4_l1
   dc_bus: sensor.wago_energy_controls_wago_energy_controls_dc_bus_voltage
   generator_aan: binary_sensor.wago_energy_controls_wago_energy_controls_generator_is_on
@@ -75,7 +83,7 @@ sequence:
   # ---------- 2a. DC-bus aan (≥ 700 V); anders start de bediener hem via het Energy Inverters-venster ----------
   - if:
       - condition: template
-        value_template: "{{ states(dc_bus) | float(0) < 700 }}"
+        value_template: "{{ not testmodus and states(dc_bus) | float(0) < 700 }}"
     then:
       - action: input_text.set_value
         target: { entity_id: "{{ status }}" }
@@ -93,7 +101,7 @@ sequence:
   # ---------- 2b. Charge batteries moet uit zijn ----------
   - if:
       - condition: template
-        value_template: "{{ is_state(schakelaar.laden, 'on') }}"
+        value_template: "{{ not testmodus and is_state(schakelaar.laden, 'on') }}"
     then:
       - action: input_text.set_value
         target: { entity_id: "{{ status }}" }
@@ -108,19 +116,23 @@ sequence:
             data: { value: "{{ plan }}:lad_uit:aborted" }
           - stop: Afgebroken door de bediener
 
-  # ---------- 3. switches naar de omvormers (handeling, met foto) ----------
-  - action: input_text.set_value
-    target: { entity_id: "{{ status }}" }
-    data: { value: "{{ plan }}:omv:confirm" }
-  - wait_template: "{{ states(status) in [plan ~ ':omv:done', plan ~ ':omv:abort'] }}"
+  # ---------- 3. switches naar de omvormers (handeling, met foto; niet in de testmodus) ----------
   - if:
       - condition: template
-        value_template: "{{ states(status) == plan ~ ':omv:abort' }}"
+        value_template: "{{ not testmodus }}"
     then:
       - action: input_text.set_value
         target: { entity_id: "{{ status }}" }
-        data: { value: "{{ plan }}:omv:aborted" }
-      - stop: Afgebroken door de bediener
+        data: { value: "{{ plan }}:omv:confirm" }
+      - wait_template: "{{ states(status) in [plan ~ ':omv:done', plan ~ ':omv:abort'] }}"
+      - if:
+          - condition: template
+            value_template: "{{ states(status) == plan ~ ':omv:abort' }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:omv:aborted" }
+          - stop: Afgebroken door de bediener
 
   # ---------- 4. generator starten: keuze via HA of handmatig (overgeslagen als hij al draait) ----------
   - if:
@@ -166,10 +178,11 @@ sequence:
 
   # ---------- 4 (via HA) t/m 7: schakelen en wachten op de terugmelding ----------
   # Alleen de stappen die echt iets veranderen; die worden bij terugdraaien ook teruggezet.
+  # In de testmodus alleen de start (via HA); de stappen met de DC-bus vallen weg.
   - variables:
       stappen: >-
         {%- set ns = namespace(l=[]) -%}
-        {%- for s in (['start'] if keuze == 'ha' else []) + ['wal_uit', 'gen', 'laden'] -%}
+        {%- for s in (['start'] if keuze == 'ha' else []) + ([] if testmodus else ['wal_uit', 'gen', 'laden']) -%}
           {%- set doel = 'on' if aanzetten[s] else 'off' -%}
           {%- if not is_state(schakelaar[s], doel) or not is_state(terugmelding[s], doel) -%}
             {%- set ns.l = ns.l + [s] -%}

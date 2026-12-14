@@ -12,9 +12,17 @@ description: >-
 icon: mdi:engine-off
 mode: single
 max_exceeded: silent   # tweede start tijdens een lopende run wordt genegeerd
+fields:
+  test:
+    name: Test zonder DC-bus
+    description: >-
+      Alleen voor testen: sla alle stappen met de DC-bus over (walstroom aanwezig, Charge batteries uit, accu gekoppeld, generator-drive uit, walstroom-drive aan).
+    selector: { boolean: {} }
+    default: false
 variables:
   status: input_text.generator_opstarten_status
-  plan: "wal,lad_uit,accu,gen_uit,stop,wal_aan"
+  testmodus: "{{ test is defined and test in [true, 'true', 'on', 1] }}"
+  plan: "{{ 'stop' if testmodus else 'wal,lad_uit,accu,gen_uit,stop,wal_aan' }}"
   wal_aanwezig: binary_sensor.wago_energy_controls_wago_energy_controls_shore_supply_is_on
   laden: switch.wago_energy_controls_wago_energy_controls_charge_batteries_2
   accu: binary_sensor.wago_energy_controls_wago_energy_controls_bms_is_on
@@ -38,7 +46,7 @@ sequence:
   # ---------- 1. walstroom moet aanwezig zijn (nog niet gekoppeld) ----------
   - if:
       - condition: template
-        value_template: "{{ not is_state(wal_aanwezig, 'on') }}"
+        value_template: "{{ not testmodus and not is_state(wal_aanwezig, 'on') }}"
     then:
       - action: input_text.set_value
         target: { entity_id: "{{ status }}" }
@@ -56,7 +64,7 @@ sequence:
   # ---------- 2. Charge batteries moet uit zijn ----------
   - if:
       - condition: template
-        value_template: "{{ is_state(laden, 'on') }}"
+        value_template: "{{ not testmodus and is_state(laden, 'on') }}"
     then:
       - action: input_text.set_value
         target: { entity_id: "{{ status }}" }
@@ -74,7 +82,7 @@ sequence:
   # ---------- 3. accu moet gekoppeld zijn (BMS aan) ----------
   - if:
       - condition: template
-        value_template: "{{ not is_state(accu, 'on') }}"
+        value_template: "{{ not testmodus and not is_state(accu, 'on') }}"
     then:
       - action: input_text.set_value
         target: { entity_id: "{{ status }}" }
@@ -94,7 +102,7 @@ sequence:
   - variables:
       stappen: >-
         {%- set ns = namespace(l=[]) -%}
-        {%- for s in ['gen_uit', 'stop', 'wal_aan'] -%}
+        {%- for s in (['stop'] if testmodus else ['gen_uit', 'stop', 'wal_aan']) -%}
           {%- set doel = 'on' if aanzetten[s] else 'off' -%}
           {%- if not is_state(schakelaar[s], doel) or not is_state(terugmelding[s], doel) -%}
             {%- set ns.l = ns.l + [s] -%}

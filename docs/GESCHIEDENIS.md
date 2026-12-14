@@ -244,6 +244,11 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - Op Overzicht en Zoetwater staat op één plek een van drie knoppen: *Zoetwater vullen*, *Vullen bezig* (blauw, tik = stoppen), *Walwater afsluiten* (oranje). De LET OP-tekst over het kraantje en de knop *Zoetwater vul automaat* zijn weg.
 - Kaart: `variant: warn` en `info` op `pushbutton`; een `watch`-regel met `value: true` zonder voorwaarde is neutraal (was rood).
 
+## 14-12-2026 (middag) – generator testen zonder DC-bus
+
+- Op verzoek: Generator opstarten en afsluiten kunnen voor tests zonder de stappen met de DC-bus. Het veld `test: true` op de scripts maakt het plan kort (opstarten: mainswitch, wierpot front, generator starten; afsluiten: alleen generator uit). Twee oranje knoppen alleen op de pagina Generator, met een waarschuwing in het Ja/Nee-venster; op Voortstuwing niet.
+- De switches naar de omvormers horen bij de DC-bus en vallen in de test ook weg (keuze van Claude); de mainswitch (direct van wal) en de wierpot blijven.
+
 ## Lessen en keuzes die je moet kennen
 
 - **Geen build-stap**: `dist/shipborn-panel-card.js` is de bron. Dat houdt HACS-updates simpel (push = update) en maakt bewerken op elke pc mogelijk zonder Node.

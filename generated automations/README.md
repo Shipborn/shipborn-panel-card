@@ -76,6 +76,15 @@ In stap 1–3 kan de bediener afbreken (er is dan niets geschakeld). Bij 4–6 v
 
 **Installeren:** alleen een nieuw script met de inhoud van `script_generator_afsluiten.yaml` (entiteit `script.generator_afsluiten`). Het gebruikt de helper van Generator opstarten.
 
+## Generator testen zonder DC-bus
+
+**Alleen voor testen.** Op de pagina Generator staat het vak *Alleen voor testen – zonder DC-bus* met twee oranje knoppen. Ze starten dezelfde scripts met het veld `test: true` (`script.turn_on` met `variables: { test: true }`), na een Ja/Nee met een waarschuwing. Het venster heet dan *Generator opstarten (test)* / *Generator afsluiten (test)*.
+
+- **Test: opstarten zonder DC-bus**: plan `main,wierpot,start`. Mainswitch direct van wal, wierpot front open en generator starten (via HA of handmatig). De stappen met de DC-bus vallen weg: DC-bus aan, Charge batteries uit, switches naar de omvormers, walstroom-drive uit, generator-drive aan en accu laden. De generator draait dus zonder last, en de boot blijft op walstroom.
+- **Test: afsluiten zonder DC-bus**: plan `stop`. Alleen de generator uit (`manual_start_aux_generator_2` uit, wacht tot `…generator_is_on` uit is). Walstroom aanwezig, Charge batteries, accu gekoppeld en de drives worden niet gecontroleerd of geschakeld.
+
+Zonder het veld, of met `test: false`, lopen de scripts zoals hierboven. Op Voortstuwing staan geen testknoppen.
+
 ## Vaarmodus Haven, Anker en Zeilen
 
 De PLC kent alleen havenmodus. Anker en Zeilen bestaan alleen in HA: alle drie zetten de PLC in havenmodus, en `input_select.vaarmodus_haven` onthoudt de keuze (`Geen` = de PLC staat niet in havenmodus). `script.vaarmodus_kiezen` zet de keuze en drukt zo nodig de havenknop in; de automation *Vaarmodus haven volgt PLC* houdt de helper gelijk aan de PLC.
