@@ -63,6 +63,14 @@
         "automation.zeewaterpomp_aan_bij_hoge_drivetemperatuur": st("on"),
         "automation.zeewaterpomp_uit_glycol_34gr": st("off"),
         "switch.0x781c9dfffeb6cfcd": st("on"),
+        // Zoetwater vullen: scripts + bewaking gesimuleerd in callService (generated automations/zoetwater_vullen.yaml);
+        // tijdens het vullen stijgt het niveau 1 % per 0,4 s. ?zw_fail=open = de vulklep reageert niet, ?zw_flag=1 = vlag al aan
+        "input_text.zoetwater_vullen_status": st(""),
+        "input_boolean.walwater_afsluiten_nodig": st(new URLSearchParams(location.search).get("zw_flag") ? "on" : "off"),
+        "script.zoetwater_vullen_starten": st("off"),
+        "script.walwater_afsluiten": st("off"),
+        "valve.lr_dwp_wal_vulpunt": st("closed"),
+        "switch.lr_dwp_wal_vulpunt": st("off"),
         "sensor.al1590_er_compressor_manifold_pressure": st(6.475, { unit_of_measurement: "bar" }),
         // Voortstuwing (design: tc90).
         "binary_sensor.wago_energy_controls_wago_energy_controls_shore_supply_is_on": st("on"),
@@ -408,6 +416,86 @@
                 if (k === "voorbereiden") { set(`${plan}:${k}:ok`); await wait(1000); }
               }
               set(`${plan}::complete`); end();
+            })();
+          }
+          // Zoetwater vullen: input_number − / +, the fill valve and the watchdog automation (Zoetwater vullen bewaking)
+          if (domain === "input_number" && /^(increment|decrement)$/.test(service) && states[id]) {
+            const a = states[id].attributes, d = (a.step || 1) * (service === "increment" ? 1 : -1);
+            states[id] = st(Math.min(a.max ?? 100, Math.max(a.min ?? 0, +states[id].state + d)), a);
+            el.hass = { ...hass, states: { ...states } };
+          }
+          const zw = (window.__zw ||= {
+            push: () => (el.hass = { ...hass, states: { ...states } }),
+            valve(open) {
+              const V = "valve.lr_dwp_wal_vulpunt", L = "sensor.wago_values_lr_fresh_water_level";
+              states[V] = st(open ? "open" : "closed"); states["switch.lr_dwp_wal_vulpunt"] = st(open ? "on" : "off");
+              clearInterval(zw.timer);
+              if (open) {
+                states["input_boolean.walwater_afsluiten_nodig"] = st("on");
+                zw.timer = setInterval(() => {
+                  const l = +states[L].state, doel = +states["input_number.tank_vul_level"].state;
+                  if (l >= doel || l >= 100) { log.textContent = `Zoetwater vullen bewaking: tank gevuld tot ${l} %, vulklep dicht`; return zw.valve(false); }
+                  states[L] = st(l + 1); zw.push();
+                }, 400);
+              }
+              zw.push();
+            },
+          });
+          if (domain === "valve" && /^(open|close)_valve$/.test(service) && [].concat(data.entity_id).includes("valve.lr_dwp_wal_vulpunt"))
+            setTimeout(() => (service === "open_valve" && new URLSearchParams(location.search).get("zw_fail") === "open" ? null : zw.valve(service === "open_valve")), 800);
+          if (domain === "switch" && /^turn_(on|off)$/.test(service) && id === "switch.lr_dwp_wal_vulpunt") zw.valve(service === "turn_on");
+          // Zoetwater vullen starten / Walwater afsluiten: same steps as the scripts in generated automations/zoetwater_vullen.yaml
+          const zwScript = /^script\.(zoetwater_vullen_starten|walwater_afsluiten)$/.exec(id);
+          if (domain === "script" && service === "turn_on" && zwScript && states[id].state !== "on") {
+            const S = "input_text.zoetwater_vullen_status", P = "switch.0x781c9dfffeb6cfcd", V = "valve.lr_dwp_wal_vulpunt", F = "input_boolean.walwater_afsluiten_nodig";
+            const L = "sensor.wago_values_lr_fresh_water_level", D = "input_number.tank_vul_level";
+            const vul = zwScript[1] === "zoetwater_vullen_starten";
+            const plan = vul ? "pomp,wal,kraan,niveau,open" : "klep,kraan,wal,pomp";
+            const now = () => states[S].state;
+            const set = (v) => { states[S] = st(v); zw.push(); };
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            const until = async (fn, ms = Infinity) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) return false; await wait(200); } return true; };
+            const end = () => { states[id] = st("off"); zw.push(); };
+            const flag = (on) => { states[F] = st(on ? "on" : "off"); };
+            const abort = (k, f) => { if (f) flag(true); set(`${plan}:${k}:aborted`); end(); };
+            const check = async (k, ok) => { if (ok()) return true; set(`${plan}:${k}:fix`); await until(() => ok() || now() === `${plan}:${k}:abort`); if (!ok()) return false; set(`${plan}:${k}:ok`); await wait(1000); return true; };
+            const ask = async (k) => { set(`${plan}:${k}:confirm`); await until(() => [`${plan}:${k}:done`, `${plan}:${k}:abort`].includes(now())); if (now().endsWith(":abort")) return false; set(`${plan}:${k}:ok`); await wait(1000); return true; };
+            states[id] = st("on");
+            (async () => {
+              if (vul) {
+                if (!(await check("pomp", () => states[P].state === "off"))) return abort("pomp");
+                for (const k of ["wal", "kraan"]) if (!(await ask(k))) return abort(k, true);
+                set(`${plan}:niveau:confirm`);
+                for (;;) {
+                  await until(() => [`${plan}:niveau:start`, `${plan}:niveau:abort`].includes(now()));
+                  if (now().endsWith(":abort")) return abort("niveau", true);
+                  const l = states[L].state;
+                  if (isNaN(+l)) set(`${plan}:niveau:geen`);
+                  else if (+l >= +states[D].state) set(`${plan}:niveau:vol`);
+                  else break;
+                }
+                set(`${plan}:niveau:ok`); await wait(1000);
+                set(`${plan}:open:busy`);
+                hass.callService("valve", "open_valve", { entity_id: V });
+                if (!(await until(() => states[V].state === "open", 4000))) {
+                  set(`${plan}:open:timeout`);
+                  window.zwRespond = () => zw.valve(true);
+                  await until(() => states[V].state === "open" || now() === `${plan}:open:rollback`);
+                  if (states[V].state !== "open") { set(`${plan}:open:rolling_back`); await wait(800); zw.valve(false); flag(true); set(`${plan}:open:rolled_back`); return end(); }
+                }
+                set(`${plan}:open:ok`); flag(true); await wait(1000);
+              } else {
+                if (!(await check("klep", () => states[V].state === "closed"))) return abort("klep");
+                for (const k of ["kraan", "wal"]) if (!(await ask(k))) return abort(k);
+                if (states[P].state !== "on") {
+                  set(`${plan}:pomp:busy`);
+                  await wait(1000); states[P] = st("on");
+                  set(`${plan}:pomp:ok`); await wait(1000);
+                }
+                flag(false);
+              }
+              set(`${plan}::complete`);
+              end();
             })();
           }
           // Stop Diesel: same steps as generated automations/diesel_stoppen.yaml (shorter waits)

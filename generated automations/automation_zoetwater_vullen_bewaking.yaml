@@ -1,0 +1,64 @@
+# Plakken in HA: Instellingen → Automatiseringen en scènes → + Automatisering maken → Nieuwe automatisering →
+# ⋮ (rechtsboven) → Bewerken in YAML → alles vervangen door dit bestand → Opslaan.
+# Eerst de helper Schakelaar "Walwater afsluiten nodig" maken (input_boolean.walwater_afsluiten_nodig).
+# Vervangt automation.zoetwater_vul_automaat: zet die uit (niet verwijderen tot dit aan boord getest is).
+# Bron: zoetwater_vullen.yaml (package). Pas beide aan.
+# Bewust zonder id: de editor van HA maakt zelf een id.
+
+alias: Zoetwater vullen bewaking
+description: >-
+  Zet de vulklep van de zoetwatertank dicht bij Vullen tot, bij het wegvallen van de niveausensor, na 2 uur of
+  bij het opstarten van HA, en zet bij openen de vlag Walwater afsluiten nodig aan.
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: valve.lr_dwp_wal_vulpunt
+    to: open
+    id: open
+  - trigger: numeric_state
+    entity_id: sensor.wago_values_lr_fresh_water_level
+    above: input_number.tank_vul_level
+    id: vol
+  - trigger: state
+    entity_id: sensor.wago_values_lr_fresh_water_level
+    to: [unavailable, unknown]
+    for: { seconds: 30 }
+    id: sensor
+  - trigger: state
+    entity_id: valve.lr_dwp_wal_vulpunt
+    to: open
+    for: { hours: 2 }
+    id: tijd
+  - trigger: homeassistant
+    event: start
+    id: herstart
+conditions:
+  - condition: state
+    entity_id: valve.lr_dwp_wal_vulpunt
+    state: open
+actions:
+  - variables:
+      niveau: "{{ states('sensor.wago_values_lr_fresh_water_level') }}"
+      doel: "{{ states('input_number.tank_vul_level') | float(0) }}"
+      reden: >-
+        {%- if trigger.id == 'open' -%}
+          {%- if not is_number(niveau) -%}sensor{%- elif niveau | float >= doel -%}al_vol{%- endif -%}
+        {%- else -%}{{ trigger.id }}{%- endif -%}
+      tekst:
+        al_vol: "Tank zit al op {{ niveau }} % (Vullen tot {{ doel | int }} %): vulklep meteen weer dichtgezet."
+        vol: "Zoetwatertank is gevuld tot {{ niveau }} %: vulklep dichtgezet."
+        sensor: "Niveausensor zoetwatertank geeft geen waarde (via WAGO & MQTT): vulklep dichtgezet."
+        tijd: "Vulklep stond 2 uur open, tank op {{ niveau }} %: vulklep dichtgezet."
+        herstart: "HA is opgestart terwijl de vulklep open stond (tank {{ niveau }} %): vulklep dichtgezet. Start opnieuw als de tank nog niet vol is."
+  - action: input_boolean.turn_on
+    target: { entity_id: input_boolean.walwater_afsluiten_nodig }
+  - if:
+      - condition: template
+        value_template: "{{ reden != '' }}"
+    then:
+      - action: valve.close_valve
+        target: { entity_id: valve.lr_dwp_wal_vulpunt }
+      - action: notify.persistent_notification
+        data:
+          title: Zoetwater vullen
+          message: "{{ tekst[reden] }} Rond af met Walwater afsluiten (kraantje dicht, drinkwaterpomp aan)."

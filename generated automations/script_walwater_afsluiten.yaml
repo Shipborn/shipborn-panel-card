@@ -1,0 +1,104 @@
+# Plakken in HA: Instellingen → Automatiseringen en scènes → Scripts → + Script toevoegen →
+# Nieuw script maken → ⋮ (rechtsboven) → Bewerken in YAML → alles vervangen door dit bestand → Opslaan.
+# De entiteit moet script.walwater_afsluiten heten (volgt uit de alias; controleer na opslaan).
+# Eerst de helpers maken: Tekst "Zoetwater vullen status", max. lengte 255 (input_text.zoetwater_vullen_status)
+# en Schakelaar "Walwater afsluiten nodig" (input_boolean.walwater_afsluiten_nodig).
+# Foto: Blauwkraantje-onder-de-bank.png in /homeassistant/www/Manuals/WaterTanks/.
+# Bron: zoetwater_vullen.yaml (package; daar staat ook de uitleg van de stappen en de status). Pas beide aan.
+
+alias: Walwater afsluiten
+description: >-
+  Rondt het vullen van de zoetwatertank af: vulklep dicht, kraantje onder de bank dicht, walkraan dicht en
+  slang los, drinkwaterpomp weer aan. Zet daarna input_boolean.walwater_afsluiten_nodig uit.
+  Status in input_text.zoetwater_vullen_status.
+icon: mdi:water-check
+mode: single
+max_exceeded: silent
+variables:
+  status: input_text.zoetwater_vullen_status
+  plan: "klep,kraan,wal,pomp"
+  pomp: switch.0x781c9dfffeb6cfcd
+  klep: valve.lr_dwp_wal_vulpunt
+  vlag: input_boolean.walwater_afsluiten_nodig
+sequence:
+  # ---------- 1. vulklep dicht (normaal al gedaan door de bewaking; anders knop Dichtzetten) ----------
+  - if:
+      - condition: template
+        value_template: "{{ not is_state(klep, 'closed') }}"
+    then:
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:klep:fix" }
+      - wait_template: "{{ is_state(klep, 'closed') or states(status) == plan ~ ':klep:abort' }}"
+      - if:
+          - condition: template
+            value_template: "{{ states(status) == plan ~ ':klep:abort' }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:klep:aborted" }
+          - stop: Afgebroken door de bediener
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:klep:ok" }
+      - delay: 1
+
+  # ---------- 2. kraantje onder de bank dicht; 3. walkraan dicht en slang los ----------
+  - repeat:
+      for_each: [kraan, wal]
+      sequence:
+        - action: input_text.set_value
+          target: { entity_id: "{{ status }}" }
+          data: { value: "{{ plan }}:{{ repeat.item }}:confirm" }
+        - wait_template: "{{ states(status) in [plan ~ ':' ~ repeat.item ~ ':done', plan ~ ':' ~ repeat.item ~ ':abort'] }}"
+        - if:
+            - condition: template
+              value_template: "{{ states(status) == plan ~ ':' ~ repeat.item ~ ':abort' }}"
+          then:
+            - action: input_text.set_value
+              target: { entity_id: "{{ status }}" }
+              data: { value: "{{ plan }}:{{ repeat.item }}:aborted" }
+            - stop: Afgebroken door de bediener
+        - action: input_text.set_value
+          target: { entity_id: "{{ status }}" }
+          data: { value: "{{ plan }}:{{ repeat.item }}:ok" }
+        - delay: 1
+
+  # ---------- 4. drinkwaterpomp aan (20 s; anders knop Aanzetten) ----------
+  - if:
+      - condition: template
+        value_template: "{{ not is_state(pomp, 'on') }}"
+    then:
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:pomp:busy" }
+      - action: switch.turn_on
+        target: { entity_id: "{{ pomp }}" }
+      - wait_template: "{{ is_state(pomp, 'on') }}"
+        timeout: 20
+        continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ not wait.completed }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:pomp:fix" }
+          - wait_template: "{{ is_state(pomp, 'on') or states(status) == plan ~ ':pomp:abort' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(status) == plan ~ ':pomp:abort' }}"
+            then:
+              - action: input_text.set_value
+                target: { entity_id: "{{ status }}" }
+                data: { value: "{{ plan }}:pomp:aborted" }
+              - stop: Afgebroken door de bediener
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:pomp:ok" }
+      - delay: 1
+  - action: input_boolean.turn_off
+    target: { entity_id: "{{ vlag }}" }
+  - action: input_text.set_value
+    target: { entity_id: "{{ status }}" }
+    data: { value: "{{ plan }}::complete" }

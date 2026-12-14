@@ -1,0 +1,357 @@
+# Zoetwater vullen – TC90
+#
+# Package voor Home Assistant: twee helpers, een bewakingsautomaat en twee scripts. Vervangt de oude
+# automation.zoetwater_vul_automaat (die uitzetten zodra dit draait; pas verwijderen na een geslaagde test).
+# Zonder packages: de helpers in de UI maken en script_zoetwater_vullen_starten.yaml,
+# script_walwater_afsluiten.yaml en automation_zoetwater_vullen_bewaking.yaml in de UI plakken (zie README.md).
+# Houd die bestanden gelijk met dit bestand.
+#
+# Twee procedures, met daartussen het vullen zonder venster:
+#
+#   1. Zoetwater vullen starten  (script.zoetwater_vullen_starten, knop "Zoetwater vullen" op Water › Overzicht
+#      en Water › Zoetwater). Plan "pomp,wal,kraan,niveau,open":
+#        pomp    drinkwaterpomp uit (switch.0x781c9dfffeb6cfcd); staat hij aan: knop Uitzetten
+#        wal     walwaterslang aansluiten en walkraan open (Gedaan)
+#        kraan   blauw kraantje onder de bank achter buiten open, handle met de pijp mee (foto, Gedaan)
+#        niveau  niveau nu en Vullen tot (input_number.tank_vul_level, − / + in het venster); Start vullen.
+#                Staat de tank al op of boven Vullen tot, of geeft de sensor geen waarde: toestand vol / geen.
+#        open    vulklep valve.lr_dwp_wal_vulpunt open, wacht op de terugmelding (20 s; daarna terugdraaien =
+#                klep dicht, of blijven wachten). Daarna mag het venster dicht.
+#
+#   Vullen: de automaat "Zoetwater vullen bewaking" zet de vulklep dicht zodra het niveau boven Vullen tot komt, de
+#   niveausensor 30 s weg is, de klep 2 uur open staat of HA opstart terwijl de klep open staat (na een herstart is
+#   niet meer bekend hoe lang hij al open stond). Hij bewaakt elke manier van openen (ook de knop Watertank
+#   vullen en HA zelf) en zet bij openen de vlag aan.
+#
+#   2. Walwater afsluiten  (script.walwater_afsluiten, oranje knop "Walwater afsluiten" die verschijnt zolang de
+#      vlag aan staat en de klep dicht is). Plan "klep,kraan,wal,pomp":
+#        klep    vulklep dicht; staat hij nog open: knop Dichtzetten
+#        kraan   blauw kraantje onder de bank weer dicht, handle dwars op de pijp (foto, Gedaan)
+#        wal     walkraan dicht en walwaterslang los (Gedaan)
+#        pomp    drinkwaterpomp aan, wacht op de terugmelding (20 s; anders knop Aanzetten). Daarna gaat de vlag uit.
+#
+# Status (input_text.zoetwater_vullen_status, gedeeld door beide scripts) = "<plan>:<stap>:<toestand>"
+#   confirm / fix / vol / geen   wacht op de bediener; de kaart schrijft "<plan>:<stap>:done", ":start" of ":abort"
+#   busy / ok / timeout / rollback / rolling_back / rolled_back / aborted / complete   zoals bij de andere procedures
+# Vlag input_boolean.walwater_afsluiten_nodig: gaat aan zodra de klep open is (bewaking en script), of bij afbreken
+# of terugdraaien van deel 1 na de stap pomp (de pomp staat dan uit, het kraantje misschien open). Zolang deel 1 loopt
+# blijft hij uit, zodat de knop Zoetwater vullen het lopende venster kan heropenen. Alleen deel 2 zet hem uit;
+# afbreken in deel 2 laat hem aan, de knop Walwater afsluiten blijft dus staan.
+
+input_text:
+  zoetwater_vullen_status:
+    name: Zoetwater vullen status
+    max: 255
+    initial: ""          # na een herstart leeg
+
+input_boolean:
+  walwater_afsluiten_nodig:
+    name: Walwater afsluiten nodig
+    icon: mdi:water-pump-off
+    # geen initial: de stand blijft bewaard over een herstart van HA
+
+automation:
+  - alias: Zoetwater vullen bewaking
+    description: >-
+      Zet de vulklep van de zoetwatertank dicht bij Vullen tot, bij het wegvallen van de niveausensor, na 2 uur of
+      bij het opstarten van HA, en zet bij openen de vlag Walwater afsluiten nodig aan.
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: valve.lr_dwp_wal_vulpunt
+        to: open
+        id: open
+      - trigger: numeric_state
+        entity_id: sensor.wago_values_lr_fresh_water_level
+        above: input_number.tank_vul_level
+        id: vol
+      - trigger: state
+        entity_id: sensor.wago_values_lr_fresh_water_level
+        to: [unavailable, unknown]
+        for: { seconds: 30 }
+        id: sensor
+      - trigger: state
+        entity_id: valve.lr_dwp_wal_vulpunt
+        to: open
+        for: { hours: 2 }
+        id: tijd
+      - trigger: homeassistant
+        event: start
+        id: herstart
+    conditions:
+      - condition: state
+        entity_id: valve.lr_dwp_wal_vulpunt
+        state: open
+    actions:
+      - variables:
+          niveau: "{{ states('sensor.wago_values_lr_fresh_water_level') }}"
+          doel: "{{ states('input_number.tank_vul_level') | float(0) }}"
+          reden: >-
+            {%- if trigger.id == 'open' -%}
+              {%- if not is_number(niveau) -%}sensor{%- elif niveau | float >= doel -%}al_vol{%- endif -%}
+            {%- else -%}{{ trigger.id }}{%- endif -%}
+          tekst:
+            al_vol: "Tank zit al op {{ niveau }} % (Vullen tot {{ doel | int }} %): vulklep meteen weer dichtgezet."
+            vol: "Zoetwatertank is gevuld tot {{ niveau }} %: vulklep dichtgezet."
+            sensor: "Niveausensor zoetwatertank geeft geen waarde (via WAGO & MQTT): vulklep dichtgezet."
+            tijd: "Vulklep stond 2 uur open, tank op {{ niveau }} %: vulklep dichtgezet."
+            herstart: "HA is opgestart terwijl de vulklep open stond (tank {{ niveau }} %): vulklep dichtgezet. Start opnieuw als de tank nog niet vol is."
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.walwater_afsluiten_nodig }
+      - if:
+          - condition: template
+            value_template: "{{ reden != '' }}"
+        then:
+          - action: valve.close_valve
+            target: { entity_id: valve.lr_dwp_wal_vulpunt }
+          - action: notify.persistent_notification
+            data:
+              title: Zoetwater vullen
+              message: "{{ tekst[reden] }} Rond af met Walwater afsluiten (kraantje dicht, drinkwaterpomp aan)."
+
+script:
+  zoetwater_vullen_starten:
+    alias: Zoetwater vullen starten
+    description: >-
+      Maakt het vullen van de zoetwatertank van de wal klaar: drinkwaterpomp uit, walwater aansluiten, kraantje onder
+      de bank open, Vullen tot kiezen en de vulklep openen. Het dichtzetten doet de automaat Zoetwater vullen
+      bewaking. Status in input_text.zoetwater_vullen_status.
+    icon: mdi:water-plus
+    mode: single
+    max_exceeded: silent   # tweede start tijdens een lopende run wordt genegeerd
+    variables:
+      status: input_text.zoetwater_vullen_status
+      plan: "pomp,wal,kraan,niveau,open"
+      pomp: switch.0x781c9dfffeb6cfcd
+      klep: valve.lr_dwp_wal_vulpunt
+      niveau: sensor.wago_values_lr_fresh_water_level
+      doel: input_number.tank_vul_level
+      vlag: input_boolean.walwater_afsluiten_nodig
+    sequence:
+      # ---------- 1. drinkwaterpomp uit (knop Uitzetten in het venster) ----------
+      - if:
+          - condition: template
+            value_template: "{{ not is_state(pomp, 'off') }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:pomp:fix" }
+          - wait_template: "{{ is_state(pomp, 'off') or states(status) == plan ~ ':pomp:abort' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(status) == plan ~ ':pomp:abort' }}"
+            then:
+              - action: input_text.set_value
+                target: { entity_id: "{{ status }}" }
+                data: { value: "{{ plan }}:pomp:aborted" }
+              - stop: Afgebroken door de bediener
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:pomp:ok" }
+          - delay: 1
+      # ---------- 2. walwaterslang aansluiten en walkraan open; 3. kraantje onder de bank open ----------
+      - repeat:
+          for_each: [wal, kraan]
+          sequence:
+            - action: input_text.set_value
+              target: { entity_id: "{{ status }}" }
+              data: { value: "{{ plan }}:{{ repeat.item }}:confirm" }
+            - wait_template: "{{ states(status) in [plan ~ ':' ~ repeat.item ~ ':done', plan ~ ':' ~ repeat.item ~ ':abort'] }}"
+            - if:
+                - condition: template
+                  value_template: "{{ states(status) == plan ~ ':' ~ repeat.item ~ ':abort' }}"
+              then:
+                - action: input_text.set_value
+                  target: { entity_id: "{{ status }}" }
+                  data: { value: "{{ plan }}:{{ repeat.item }}:aborted" }
+                # de pomp staat uit (en het kraantje misschien open): Walwater afsluiten moet nog volgen
+                - action: input_boolean.turn_on
+                  target: { entity_id: "{{ vlag }}" }
+                - stop: Afgebroken door de bediener
+            - action: input_text.set_value
+              target: { entity_id: "{{ status }}" }
+              data: { value: "{{ plan }}:{{ repeat.item }}:ok" }
+            - delay: 1
+
+      # ---------- 4. Vullen tot kiezen; Start vullen alleen als de tank daaronder zit en de sensor een waarde geeft ----------
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:niveau:confirm" }
+      - repeat:
+          sequence:
+            - wait_template: "{{ states(status) in [plan ~ ':niveau:start', plan ~ ':niveau:abort'] }}"
+            - if:
+                - condition: template
+                  value_template: "{{ states(status) == plan ~ ':niveau:start' and not is_number(states(niveau)) }}"
+              then:
+                - action: input_text.set_value
+                  target: { entity_id: "{{ status }}" }
+                  data: { value: "{{ plan }}:niveau:geen" }
+              else:
+                - if:
+                    - condition: template
+                      value_template: "{{ states(status) == plan ~ ':niveau:start' and states(niveau) | float >= states(doel) | float(0) }}"
+                  then:
+                    - action: input_text.set_value
+                      target: { entity_id: "{{ status }}" }
+                      data: { value: "{{ plan }}:niveau:vol" }
+          until:
+            - condition: template
+              value_template: >-
+                {{ states(status) == plan ~ ':niveau:abort'
+                   or (states(status) == plan ~ ':niveau:start' and is_number(states(niveau))
+                       and states(niveau) | float < states(doel) | float(0)) }}
+      - if:
+          - condition: template
+            value_template: "{{ states(status) == plan ~ ':niveau:abort' }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:niveau:aborted" }
+          - action: input_boolean.turn_on
+            target: { entity_id: "{{ vlag }}" }
+          - stop: Afgebroken door de bediener
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:niveau:ok" }
+      - delay: 1
+
+      # ---------- 5. vulklep open; daarna bewaakt de automaat Zoetwater vullen bewaking ----------
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:open:busy" }
+      - action: valve.open_valve
+        target: { entity_id: "{{ klep }}" }
+      - wait_template: "{{ is_state(klep, 'open') }}"
+        timeout: 20
+        continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ not wait.completed }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:open:timeout" }
+          - wait_template: "{{ is_state(klep, 'open') or states(status) == plan ~ ':open:rollback' }}"
+          - if:
+              - condition: template
+                value_template: "{{ not is_state(klep, 'open') }}"
+            then:
+              - action: input_text.set_value
+                target: { entity_id: "{{ status }}" }
+                data: { value: "{{ plan }}:open:rolling_back" }
+              - action: valve.close_valve
+                target: { entity_id: "{{ klep }}" }
+              - action: input_text.set_value
+                target: { entity_id: "{{ status }}" }
+                data: { value: "{{ plan }}:open:rolled_back" }
+              - action: input_boolean.turn_on
+                target: { entity_id: "{{ vlag }}" }
+              - stop: Teruggedraaid op verzoek van de gebruiker
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}:open:ok" }
+      - action: input_boolean.turn_on      # doet de bewaking ook bij openen; hier voor de zekerheid
+        target: { entity_id: "{{ vlag }}" }
+      - delay: 1
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}::complete" }
+
+  walwater_afsluiten:
+    alias: Walwater afsluiten
+    description: >-
+      Rondt het vullen van de zoetwatertank af: vulklep dicht, kraantje onder de bank dicht, walkraan dicht en
+      slang los, drinkwaterpomp weer aan. Zet daarna input_boolean.walwater_afsluiten_nodig uit.
+      Status in input_text.zoetwater_vullen_status.
+    icon: mdi:water-check
+    mode: single
+    max_exceeded: silent
+    variables:
+      status: input_text.zoetwater_vullen_status
+      plan: "klep,kraan,wal,pomp"
+      pomp: switch.0x781c9dfffeb6cfcd
+      klep: valve.lr_dwp_wal_vulpunt
+      vlag: input_boolean.walwater_afsluiten_nodig
+    sequence:
+      # ---------- 1. vulklep dicht (normaal al gedaan door de bewaking; anders knop Dichtzetten) ----------
+      - if:
+          - condition: template
+            value_template: "{{ not is_state(klep, 'closed') }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:klep:fix" }
+          - wait_template: "{{ is_state(klep, 'closed') or states(status) == plan ~ ':klep:abort' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(status) == plan ~ ':klep:abort' }}"
+            then:
+              - action: input_text.set_value
+                target: { entity_id: "{{ status }}" }
+                data: { value: "{{ plan }}:klep:aborted" }
+              - stop: Afgebroken door de bediener
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:klep:ok" }
+          - delay: 1
+
+      # ---------- 2. kraantje onder de bank dicht; 3. walkraan dicht en slang los ----------
+      - repeat:
+          for_each: [kraan, wal]
+          sequence:
+            - action: input_text.set_value
+              target: { entity_id: "{{ status }}" }
+              data: { value: "{{ plan }}:{{ repeat.item }}:confirm" }
+            - wait_template: "{{ states(status) in [plan ~ ':' ~ repeat.item ~ ':done', plan ~ ':' ~ repeat.item ~ ':abort'] }}"
+            - if:
+                - condition: template
+                  value_template: "{{ states(status) == plan ~ ':' ~ repeat.item ~ ':abort' }}"
+              then:
+                - action: input_text.set_value
+                  target: { entity_id: "{{ status }}" }
+                  data: { value: "{{ plan }}:{{ repeat.item }}:aborted" }
+                - stop: Afgebroken door de bediener
+            - action: input_text.set_value
+              target: { entity_id: "{{ status }}" }
+              data: { value: "{{ plan }}:{{ repeat.item }}:ok" }
+            - delay: 1
+
+      # ---------- 4. drinkwaterpomp aan (20 s; anders knop Aanzetten) ----------
+      - if:
+          - condition: template
+            value_template: "{{ not is_state(pomp, 'on') }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:pomp:busy" }
+          - action: switch.turn_on
+            target: { entity_id: "{{ pomp }}" }
+          - wait_template: "{{ is_state(pomp, 'on') }}"
+            timeout: 20
+            continue_on_timeout: true
+          - if:
+              - condition: template
+                value_template: "{{ not wait.completed }}"
+            then:
+              - action: input_text.set_value
+                target: { entity_id: "{{ status }}" }
+                data: { value: "{{ plan }}:pomp:fix" }
+              - wait_template: "{{ is_state(pomp, 'on') or states(status) == plan ~ ':pomp:abort' }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ states(status) == plan ~ ':pomp:abort' }}"
+                then:
+                  - action: input_text.set_value
+                    target: { entity_id: "{{ status }}" }
+                    data: { value: "{{ plan }}:pomp:aborted" }
+                  - stop: Afgebroken door de bediener
+          - action: input_text.set_value
+            target: { entity_id: "{{ status }}" }
+            data: { value: "{{ plan }}:pomp:ok" }
+          - delay: 1
+      - action: input_boolean.turn_off
+        target: { entity_id: "{{ vlag }}" }
+      - action: input_text.set_value
+        target: { entity_id: "{{ status }}" }
+        data: { value: "{{ plan }}::complete" }

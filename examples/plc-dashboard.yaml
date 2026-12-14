@@ -1514,9 +1514,88 @@ views:
           # ---- Automaten: zoetwater vullen en vuilwater legen (het vulniveau staat op Zoetwater) ----
           - { type: panel, x: 20, y: 76, width: 620, height: 450, title: Automaten }
           - { type: text, x: 38, y: 124, text: Zoetwater, style: caption }
-          - { type: text, x: 38, y: 152, width: 584, text: "LET OP! Vooraf kraantje onder de bank open zetten!", font_size: 14, color: "var(--warn, #f5a524)", weight: 600 }
-          - { type: pushbutton, x: 38, y: 182, width: 584, height: 52, label: Zoetwater vul automaat, entity: automation.zoetwater_vul_automaat, led: green, align: left, font_size: 16 }
-          - { type: text, x: 38, y: 246, width: 584, text: Bedient het vulventiel en schakelt de zoetwaterpomp uit. Vult de tank tot het ingestelde niveau., font_size: 14, color: "var(--ink-muted, #a3a29c)" }
+          # Zoetwater vullen in twee delen (generated automations/zoetwater_vullen.yaml, status in input_text.zoetwater_vullen_status).
+          # Op dezelfde plek staat steeds één van drie knoppen:
+          #   Zoetwater vullen    zolang input_boolean.walwater_afsluiten_nodig uit is: start script.zoetwater_vullen_starten
+          #   Vullen bezig        zolang de vulklep open is (blauw): tik = klep dicht (de automaat Zoetwater vullen bewaking
+          #                       zet hem zelf dicht bij Vullen tot, na 2 uur of als de niveausensor wegvalt)
+          #   Walwater afsluiten  vlag aan en klep dicht (oranje): start script.walwater_afsluiten (kraantje dicht, pomp aan)
+          # De vensters (&zw_vul_progress, &zw_afsl_progress) gebruiken ook de knoppen op Zoetwater.
+          - type: pushbutton
+            x: 38
+            y: 156
+            width: 584
+            height: 60
+            label: Walwater afsluiten
+            variant: warn
+            align: left
+            font_size: 16
+            show_entity: input_boolean.walwater_afsluiten_nodig
+            hide_entity: valve.lr_dwp_wal_vulpunt
+            hide_state: open
+            tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.walwater_afsluiten } }
+            progress: &zw_afsl_progress
+              entity: input_text.zoetwater_vullen_status
+              script: script.walwater_afsluiten
+              title: Walwater afsluiten
+              wide: true
+              closable: false        # geen Sluiten zolang het script loopt; stoppen kan met Afbreken
+              stay: true             # blijft na afloop open: de bediener sluit zelf
+              done: "Zoetwatersysteem weer in bedrijf: kraantje dicht, walwater los, drinkwaterpomp aan."
+              aborted: "Afgebroken. De knop Walwater afsluiten blijft staan tot alles is afgerond."
+              steps:
+                klep: { label: Vulklep dicht, fix: "De vulklep staat nog open. Zet hem dicht; daarna gaat het verder.", caption: { fix: OPEN }, buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Dichtzetten, tap_action: { action: perform-action, perform_action: valve.close_valve, data: { entity_id: valve.lr_dwp_wal_vulpunt } } }] }
+                kraan: { label: Kraantje onder de bank dicht, image: /local/Manuals/WaterTanks/Blauwkraantje-onder-de-bank.png, confirm: "Zet het blauwe kraantje onder de bank achter buiten weer dicht: handle dwars op de pijp. Tik daarna op Gedaan.", buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Gedaan, value: done }] }
+                wal: { label: Walwater los, confirm: "Zet de walkraan dicht en koppel de walwaterslang los. Tik daarna op Gedaan.", buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Gedaan, value: done }] }
+                pomp: { label: Drinkwaterpomp aan, busy: "Drinkwaterpomp gaat aan …", ok: "Drinkwaterpomp aan.", fix: "De drinkwaterpomp is na 20 s nog niet aan. Zet hem aan; daarna gaat het verder.", caption: { fix: UIT }, buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Aanzetten, tap_action: { action: perform-action, perform_action: switch.turn_on, data: { entity_id: switch.0x781c9dfffeb6cfcd } } }] }
+          - type: pushbutton
+            x: 38
+            y: 156
+            width: 584
+            height: 60
+            label: Zoetwater vullen
+            align: left
+            font_size: 16
+            hide_entity: input_boolean.walwater_afsluiten_nodig
+            tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.zoetwater_vullen_starten } }
+            progress: &zw_vul_progress
+              entity: input_text.zoetwater_vullen_status
+              script: script.zoetwater_vullen_starten
+              title: Zoetwater vullen
+              wide: true
+              closable: false        # geen Sluiten zolang het script loopt; stoppen kan met Afbreken
+              stay: true             # blijft na afloop open: de bediener sluit zelf
+              done: "De tank vult. De vulklep gaat vanzelf dicht bij Vullen tot (uiterlijk na 2 uur). Dit venster mag dicht; daarna verschijnt Walwater afsluiten."
+              aborted: "Afgebroken. Er is niet gevuld."
+              rolled_back: "De vulklep reageerde niet en is weer dichtgezet."
+              # na afbreken of terugdraaien met de drinkwaterpomp uit: meteen afronden
+              ended:
+                if:
+                  - { entity: input_boolean.walwater_afsluiten_nodig, active_state: "on" }
+                text: "De drinkwaterpomp staat uit. Rond af met Walwater afsluiten: kraantje dicht en pomp weer aan."
+                buttons:
+                  - { label: Walwater afsluiten, close: true, tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.walwater_afsluiten } }, progress: *zw_afsl_progress }
+              steps:
+                pomp: { label: Drinkwaterpomp uit, fix: "De drinkwaterpomp staat aan en moet uit tijdens het vullen. Zet hem uit; daarna gaat het verder.", caption: { fix: AAN }, buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Uitzetten, tap_action: { action: perform-action, perform_action: switch.turn_off, data: { entity_id: switch.0x781c9dfffeb6cfcd } } }] }
+                wal: { label: Walwater aansluiten, confirm: "Sluit de walwaterslang aan op het vulpunt en zet de walkraan open. Tik daarna op Gedaan.", buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Gedaan, value: done }] }
+                kraan: { label: Kraantje onder de bank open, image: /local/Manuals/WaterTanks/Blauwkraantje-onder-de-bank.png, confirm: "Zet het blauwe kraantje onder de bank achter buiten open: handle met de pijp mee. Tik daarna op Gedaan.", buttons: [{ label: Afbreken, value: abort, style: plain }, { label: Gedaan, value: done }] }
+                niveau:
+                  label: Vullen tot
+                  confirm: "Kies met − / + tot hoever de tank vult en tik op Start vullen."
+                  vol: "De tank zit al op of boven Vullen tot. Verhoog Vullen tot of breek af."
+                  geen: "De niveausensor van de tank geeft geen waarde: zonder niveau kan het vullen niet bewaakt worden. Breek af, of tik opnieuw op Start vullen als de waarde terug is."
+                  caption: { confirm: KEUZE, vol: VOL, geen: GEEN WAARDE }
+                  watch:
+                    - { label: Tank nu, entity: sensor.wago_values_lr_fresh_water_level, value: true, unit: "%", decimals: 0 }
+                    - { label: Vullen tot, entity: input_number.tank_vul_level, value: true, unit: "%", decimals: 0 }
+                  buttons:
+                    - { label: Afbreken, value: abort, style: plain, when: [confirm, vol, geen] }
+                    - { label: "−", style: plain, when: [confirm, vol, geen], tap_action: { action: perform-action, perform_action: input_number.decrement, data: { entity_id: input_number.tank_vul_level } } }
+                    - { label: "+", style: plain, when: [confirm, vol, geen], tap_action: { action: perform-action, perform_action: input_number.increment, data: { entity_id: input_number.tank_vul_level } } }
+                    - { label: Start vullen, value: start, when: [confirm, vol, geen] }
+                open: { label: Vulklep open, busy: "Vulklep gaat open …", ok: "Vulklep open: de tank vult.", fail: "De vulklep is na 20 s nog niet open. Terugdraaien (klep dicht) of blijven wachten?" }
+          - { type: pushbutton, x: 38, y: 156, width: 584, height: 60, label: "Vullen bezig – tik om te stoppen", variant: info, align: left, font_size: 16, show_entity: valve.lr_dwp_wal_vulpunt, show_state: open, tap_action: { action: perform-action, perform_action: valve.close_valve, data: { entity_id: valve.lr_dwp_wal_vulpunt }, confirmation: &zw_stop_confirm { title: "Vullen stoppen?", text: "De vulklep gaat dicht. Rond daarna af met Walwater afsluiten.", yes: Stoppen } } }
+          - { type: text, x: 38, y: 228, width: 584, text: "Drinkwaterpomp uit, walwater aansluiten, kraantje onder de bank open en Vullen tot kiezen. De vulklep gaat vanzelf dicht bij Vullen tot (of na 2 uur); daarna verschijnt hier Walwater afsluiten.", font_size: 14, color: "var(--ink-muted, #a3a29c)" }
           - { type: line, x: 38, y: 306, width: 584, height: 1, color: "var(--line, #3b4249)" }
           - { type: text, x: 38, y: 326, text: Vuilwater, style: caption }
           - { type: pushbutton, x: 38, y: 354, width: 584, height: 52, label: Vuilwater leeg automaat, entity: automation.vuilwater_leeg_automaat, led: green, align: left, font_size: 16 }
@@ -1715,11 +1794,13 @@ views:
           - { type: text, x: 1015, y: 329, entity: sensor.boiler_water_temp_temperature, mono: true, font_size: 15, unit: "°C", decimals: 0 }
 
           # ---- bediening (uit het oude dashboard) ----
-          - { type: panel, x: 20, y: 669, width: 400, height: 440, title: Vul automaat }
-          - { type: text, x: 38, y: 721, width: 364, text: "LET OP! Vooraf kraantje onder de bank open zetten!", font_size: 13, color: "#f5a524", weight: 600 }
-          - { type: pushbutton, x: 38, y: 753, width: 364, height: 44, label: Zoetwater vul automaat, entity: automation.zoetwater_vul_automaat, led: green, align: left, font_size: 15 }
+          # Zoetwater vullen: dezelfde drie knoppen en vensters als op Water › Overzicht (zie daar)
+          - { type: panel, x: 20, y: 669, width: 400, height: 440, title: Zoetwater vullen }
+          - { type: pushbutton, x: 38, y: 721, width: 364, height: 60, label: Walwater afsluiten, variant: warn, align: left, font_size: 15, show_entity: input_boolean.walwater_afsluiten_nodig, hide_entity: valve.lr_dwp_wal_vulpunt, hide_state: open, tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.walwater_afsluiten } }, progress: *zw_afsl_progress }
+          - { type: pushbutton, x: 38, y: 721, width: 364, height: 60, label: Zoetwater vullen, align: left, font_size: 15, hide_entity: input_boolean.walwater_afsluiten_nodig, tap_action: { action: perform-action, perform_action: script.turn_on, data: { entity_id: script.zoetwater_vullen_starten } }, progress: *zw_vul_progress }
+          - { type: pushbutton, x: 38, y: 721, width: 364, height: 60, label: "Vullen bezig – tik om te stoppen", variant: info, align: left, font_size: 15, show_entity: valve.lr_dwp_wal_vulpunt, show_state: open, tap_action: { action: perform-action, perform_action: valve.close_valve, data: { entity_id: valve.lr_dwp_wal_vulpunt }, confirmation: *zw_stop_confirm } }
           - { type: value, x: 38, y: 809, width: 364, height: 36, label: Vullen tot, entity: input_number.tank_vul_level, font_size: 15, decimals: 0 }
-          - { type: text, x: 38, y: 855, width: 364, text: Bedient het vulventiel en schakelt de zoetwaterpomp uit. Vult de tank tot het ingestelde niveau., font_size: 13, color: "var(--ink-muted, #a3a29c)" }
+          - { type: text, x: 38, y: 855, width: 364, text: "Stappenplan met het venster. De vulklep gaat vanzelf dicht bij Vullen tot (of na 2 uur); rond daarna af met Walwater afsluiten.", font_size: 13, color: "var(--ink-muted, #a3a29c)" }
           - { type: text, x: 38, y: 931, width: 364, text: Alarm level, font_size: 13, color: "var(--ink-muted, #a3a29c)", uppercase: true }
           - { type: pushbutton, x: 38, y: 957, width: 364, height: 44, label: Tank level alarm, entity: automation.tank_level_alarm_notifications, led: green, align: left, font_size: 15 }
           - { type: value, x: 38, y: 1013, width: 364, height: 36, label: Alarm onder, entity: input_number.zoetwater_tank_laag_level_alarm, font_size: 15, decimals: 0 }

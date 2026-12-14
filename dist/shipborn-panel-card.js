@@ -3,7 +3,7 @@
  * Console-style control panels (buttons with status LEDs, emergency stops,
  * throttle levers, knobs, embedded screens) for Home Assistant dashboards.
  */
-const VERSION = "0.5.60";
+const VERSION = "0.5.61";
 
 const LED_COLORS = {
   green: "#35d07f",
@@ -261,6 +261,8 @@ const STYLE = `
   .d-btn.left { justify-content: flex-start; }
   .d-btn.placeholder { background: var(--warn-soft, #3f2e0d); border-color: color-mix(in srgb, var(--warn, #f5a524) 60%, transparent); color: var(--warn, #f5a524); }
   .d-btn.stop { background: var(--alarm-soft, #3a1512); border-color: var(--alarm, #ff5b4f); color: var(--ink, #ffd9d6); }
+  .d-btn.warn { background: var(--warn-soft, #3f2e0d); border-color: var(--warn, #f5a524); color: var(--warn, #f5a524); }
+  .d-btn.info { background: color-mix(in srgb, var(--media-freshwater, #4aa3ff) 16%, transparent); border-color: var(--media-freshwater, #4aa3ff); color: var(--media-freshwater, #4aa3ff); }
   .d-btn.active { border-color: var(--accent, #f5a524); color: var(--accent, #f5a524); background: var(--accent-soft, #261f12); }
   .d-btn.static { cursor: default; color: var(--ink-muted, #a3a29c); font-size: var(--fs, 15px); }
   .d-btn.static.active { color: var(--accent, #f5a524); }
@@ -2189,7 +2191,7 @@ class ShipbornPanelCard extends HTMLElement {
     const n = this._place(h("div", "d"), b, 200, 56);
     const btn = h(
       "button",
-      "d-btn" + (b.placeholder ? " placeholder" : b.variant === "stop" ? " stop" : "") + (b.align === "left" ? " left" : "") + (b.tap_action?.action === "none" ? " static" : "")
+      "d-btn" + (b.placeholder ? " placeholder" : ["stop", "warn", "info"].includes(b.variant) ? " " + b.variant : "") + (b.align === "left" ? " left" : "") + (b.tap_action?.action === "none" ? " static" : "")
     );
     if (b.font_size) btn.style.setProperty("--fs", b.font_size + "px");
     if (b.led) btn.appendChild(this._dLed(b.led_entity || b.entity, b.led, b.led_state, b.led_blink));
@@ -2380,7 +2382,10 @@ class ShipbornPanelCard extends HTMLElement {
       }
       for (const [li, w] of watch) {
         const on = activeOf(hass, w.entity, w);
-        li.className = on ? "is-ok" : "is-fail";
+        // a value line without a condition (active_state / _above / _below) is neutral: no dot, no red border
+        const plain = w.value && w.active_state == null && w.active_above == null && w.active_below == null;
+        li.className = plain ? "" : on ? "is-ok" : "is-fail";
+        li.children[0].style.visibility = plain ? "hidden" : "";
         // value: true = the live value (e.g. lever position) instead of AAN / UIT
         if (w.value) {
           const so = hass.states[w.entity];

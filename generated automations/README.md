@@ -18,6 +18,7 @@ HA-code die bij het dashboard hoort. Deze map gaat mee in git; Home Assistant le
 | `diesel_contact.yaml` | Sensor `binary_sensor.diesel_contact`: contact van de Volvo aan zolang er motordata binnenkomt. Voor `configuration.yaml`. |
 | `script_gashendel_kalibreren.yaml` / `gashendel_kalibreren.yaml` | Het script achter *Gashendel kalibreren*: om te plakken / als package met `input_text.gashendel_kalibreren_status`. |
 | `script_vaarmodus_elektrisch.yaml` | Elektrisch kiezen met controle van de DC-bus, klaar om te plakken. |
+| `script_zoetwater_vullen_starten.yaml`, `script_walwater_afsluiten.yaml`, `automation_zoetwater_vullen_bewaking.yaml` / `zoetwater_vullen.yaml` | Zoetwater vullen in twee delen plus de bewaking van de vulklep: om te plakken / als package met `input_text.zoetwater_vullen_status` en `input_boolean.walwater_afsluiten_nodig`. Vervangt `automation.zoetwater_vul_automaat`. |
 
 ## Energy Inverters (DC-bus) opstarten en afsluiten
 
@@ -138,6 +139,50 @@ Knop *Gashendel kalibreren* op Diesel (vak *Status aandrijving*) en *Kalibreren*
 3. Het venster toont *Gashendel gekalibreerd. Sluit het kastje weer af met de sleutel.*
 
 **Installeren:** helper *Tekst* met naam `Gashendel kalibreren status`, maximale lengte **255**, entiteit `input_text.gashendel_kalibreren_status`; daarna een nieuw script met `script_gashendel_kalibreren.yaml` (entiteit `script.gashendel_kalibreren`). Foto's `GashendelKastje.jpeg`, `GashendelKastjeOpen.jpeg` en `AdjustmentScrew.jpeg` in `/homeassistant/www/Manuals/Gashendel/` (hoofdlettergevoelig). De foto's staan niet in git; lokaal staan ze in `www/Manuals/Gashendel/` van de dagmap (voor de demo).
+
+## Zoetwater vullen en Walwater afsluiten
+
+Het vullen van de zoetwatertank van de wal gaat in twee delen, zodat er tijdens het vullen geen venster open hoeft te staan. Op Water › Overzicht en Water › Zoetwater staat op één plek steeds één van drie knoppen:
+
+| Knop | Zichtbaar als | Tik |
+|---|---|---|
+| *Zoetwater vullen* | `input_boolean.walwater_afsluiten_nodig` uit | start `script.zoetwater_vullen_starten` (of opent het lopende venster) |
+| *Vullen bezig – tik om te stoppen* (blauw) | `valve.lr_dwp_wal_vulpunt` open | Ja/Nee, dan vulklep dicht |
+| *Walwater afsluiten* (oranje) | vlag aan en vulklep dicht | start `script.walwater_afsluiten` |
+
+**Deel 1 – Zoetwater vullen** (`script.zoetwater_vullen_starten`):
+
+1. **Drinkwaterpomp uit** (`switch.0x781c9dfffeb6cfcd`): staat hij aan, dan zet *Uitzetten* hem uit.
+2. **Walwater aansluiten**: walwaterslang aansluiten en walkraan open, *Gedaan*.
+3. **Kraantje onder de bank open**: foto `Blauwkraantje-onder-de-bank.png`, handle met de pijp mee, *Gedaan*.
+4. **Vullen tot**: het niveau nu en `input_number.tank_vul_level`, met − / + in het venster; *Start vullen*. Zit de tank al op of boven het doel (VOL), of geeft de niveausensor geen waarde (GEEN WAARDE), dan start het niet.
+5. **Vulklep open** (`valve.lr_dwp_wal_vulpunt`), wacht op de terugmelding (20 s, daarna terugdraaien = klep dicht, of blijven wachten). Het venster zegt dat de tank vult en mag dicht.
+
+Afbreken kan bij stap 1–4. Na stap 1 gaat dan de vlag aan, en het venster biedt meteen *Walwater afsluiten* (de pomp staat immers uit).
+
+**Vullen: automaat *Zoetwater vullen bewaking*.** Bewaakt de vulklep, hoe die ook open is gegaan (script, knop *Watertank vullen* op Zoetwater, HA zelf). Zet bij openen de vlag aan, en zet de klep dicht met een melding als:
+- het niveau boven *Vullen tot* komt (of er bij openen al boven zit);
+- de niveausensor 30 s onbeschikbaar of onbekend is (of bij openen geen waarde heeft);
+- de klep 2 uur open staat;
+- HA opstart terwijl de klep open staat. Na een herstart is niet bekend hoe lang hij al open stond, dus hij gaat altijd dicht; start opnieuw als de tank nog niet vol is.
+
+**Deel 2 – Walwater afsluiten** (`script.walwater_afsluiten`):
+
+1. **Vulklep dicht**: normaal al gedaan door de bewaking; anders *Dichtzetten*.
+2. **Kraantje onder de bank dicht**: dezelfde foto, handle dwars op de pijp, *Gedaan*.
+3. **Walwater los**: walkraan dicht en walwaterslang los, *Gedaan*.
+4. **Drinkwaterpomp aan**, wacht op de terugmelding (20 s, anders *Aanzetten*).
+5. De vlag gaat uit; *Zoetwater vullen* staat er weer.
+
+Afbreken laat de vlag aan: de oranje knop blijft staan tot alles is afgerond. Beide scripts delen de statushelper (er loopt er toch maar één tegelijk); zolang deel 1 loopt blijft de vlag uit, zodat *Zoetwater vullen* het lopende venster kan heropenen.
+
+**Installeren:**
+1. Helpers: *Tekst* `Zoetwater vullen status`, maximale lengte **255** (`input_text.zoetwater_vullen_status`) en *Schakelaar* `Walwater afsluiten nodig` (`input_boolean.walwater_afsluiten_nodig`).
+2. Scripts: `script_zoetwater_vullen_starten.yaml` en `script_walwater_afsluiten.yaml` (entiteiten `script.zoetwater_vullen_starten`, `script.walwater_afsluiten`).
+3. Automatisering: `automation_zoetwater_vullen_bewaking.yaml`.
+4. De oude `automation.zoetwater_vul_automaat` **uitzetten** (niet verwijderen tot de nieuwe aan boord getest is); anders sluiten beide de klep en komen er dubbele meldingen.
+5. Foto `Blauwkraantje-onder-de-bank.png` in `/homeassistant/www/Manuals/WaterTanks/` (lokaal in `www/Manuals/WaterTanks/` van de dagmap, niet in git).
+6. HACS-update naar v0.5.61 (kleuren van de knoppen) en het dashboard plakken.
 
 ## Installeren in Home Assistant
 

@@ -236,6 +236,14 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - Foto's en PDF's onder `www/Manuals/` staan sindsdien niet meer in git (wens gebruiker).
 - Mee in deze commit: de lampen *Plinten kast* in de Main cabin hangen aan `light.mc_s_5b_raam_kast_d13` (bewuste wijziging van de gebruiker van 09-12).
 
+## 14-12-2026 – zoetwater vullen in twee delen (v0.5.61)
+
+- Uitgangspunt: de automaat `automation.zoetwater_vul_automaat` (start door hem aan te zetten; drinkwaterpomp uit, vulklep open, dicht bij *Vullen tot*, sensor weg of na 2 uur) en de instructiepagina uit het oude dashboard (pomp uit, kraantje onder de bank open, vullen, na ±15 min uit, pomp aan). Beide staan als voorbeeld in `voorbeeld_autoamtions/` (niet in git).
+- Keuze van de gebruiker: twee delen, zodat er tijdens het vullen geen venster open hoeft. Deel 1 *Zoetwater vullen* (pomp uit, walwater aansluiten, kraantje open met foto, *Vullen tot* met − / +, klep open), deel 2 *Walwater afsluiten* (klep dicht, kraantje dicht, walwater los, pomp aan). Walwater aansluiten en los zijn vaste stappen (keuze gebruiker).
+- De automaat is opnieuw gebouwd als bewaking op de vulklep (*Zoetwater vullen bewaking*), omdat de oude na een herstart van HA tijdens het vullen niets meer bewaakte (klep bleef open), *stoppen* de klep niet dichtzette en vullen met de hand onbewaakt was. De nieuwe zet de klep ook dicht als HA opstart met de klep open. De vlag `input_boolean.walwater_afsluiten_nodig` onthoudt dat deel 2 nog moet.
+- Op Overzicht en Zoetwater staat op één plek een van drie knoppen: *Zoetwater vullen*, *Vullen bezig* (blauw, tik = stoppen), *Walwater afsluiten* (oranje). De LET OP-tekst over het kraantje en de knop *Zoetwater vul automaat* zijn weg.
+- Kaart: `variant: warn` en `info` op `pushbutton`; een `watch`-regel met `value: true` zonder voorwaarde is neutraal (was rood).
+
 ## Lessen en keuzes die je moet kennen
 
 - **Geen build-stap**: `dist/shipborn-panel-card.js` is de bron. Dat houdt HACS-updates simpel (push = update) en maakt bewerken op elke pc mogelijk zonder Node.
