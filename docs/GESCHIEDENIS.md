@@ -249,10 +249,10 @@ Op deze dag verschoof het zwaartepunt van het fysieke paneel naar volledige PLC-
 - Op verzoek: Generator opstarten en afsluiten kunnen voor tests zonder de stappen met de DC-bus. Het veld `test: true` op de scripts maakt het plan kort (opstarten: mainswitch, wierpot front, generator starten; afsluiten: alleen generator uit). Twee oranje knoppen alleen op de pagina Generator, met een waarschuwing in het Ja/Nee-venster; op Voortstuwing niet.
 - De switches naar de omvormers horen bij de DC-bus en vallen in de test ook weg (keuze van Claude); de mainswitch (direct van wal) en de wierpot blijven.
 
-## 14-12-2026 (middag) – airco alle hutten aan / uit
+## 14-12-2026 (middag) – klimaat alle hutten aan / uit
 
-- Op verzoek: op Klimaat › Instellingen kan de airco van alle hutten in één keer aan of uit. Het vak *Handleidingen* heet nu *Overig* en heeft de knoppen *Alle hutten aan* en *Alle hutten uit*, met Ja/Nee. Geen overzicht, alleen de knoppen (wens gebruiker).
-- Keuze van Claude: alleen de zeven units van de ruimtes; de Compressor ER (machinekamer) heeft zijn eigen vak en doet niet mee. Een bolletje op *aan* toont of er minstens één airco aan staat.
+- Op verzoek: op Klimaat › Instellingen kan het klimaat van alle hutten in één keer aan of uit. Het vak *Handleidingen* heet nu *Overig* en heeft de knoppen *Alle hutten aan* en *Alle hutten uit*, met Ja/Nee. Geen overzicht, alleen de knoppen (wens gebruiker).
+- De eerste versie schakelde de airco-schakelaars van de Webasto-bediening; de gebruiker bedoelde de klimaatschakelaars onder **Stroomvoorziening** in de ruimtes (*Klimaat* / *Webasto klimaat*). Nu die vijf: Owners cabin (bad), Galley, Main cabin, Crew cabin en Guest cabin. Crew cabin is een `fan`, daarom `homeassistant.turn_on` / `turn_off` (werkt voor switch en fan). Een bolletje op *aan* toont of er minstens één aan staat.
 
 ## Lessen en keuzes die je moet kennen
 

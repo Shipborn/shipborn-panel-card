@@ -162,6 +162,8 @@
         states[`sensor.webasto_bluecool_connect_${k}_error_code`] = st(err);
       }
       for (const id of ["switch.oc_e1_2_l1", "switch.oc_w_e3", "switch.oc_w_e4", "switch.oc_w_e5", "switch.oc_k1", "switch.0xa4c138b105c39a71"]) states[id] = st("on");
+      // klimaat onder Stroomvoorziening in de andere ruimtes (Crew cabin is een fan); Alle hutten aan / uit op Klimaat › Instellingen
+      for (const [id, v] of [["switch.g_w_e1", "on"], ["switch.mc_w_e1_2", "on"], ["fan.cc_w_e1", "off"], ["switch.gc_w_e1", "on"]]) states[id] = st(v);
       for (const [k, t, sp, fan, ac] of [["owners_cabin", 17.7, 18, 3, "on"], ["owners_cabin_bad", 18.9, 22, 6, "off"]]) {
         const b = `webasto_bluecool_noder_${k}`;
         states[`sensor.${b}_temp`] = st(t, { unit_of_measurement: "°C" });
@@ -185,7 +187,7 @@
           const push = () => (el.hass = { ...hass, states: { ...states } });
           const setLight = (e, on, pct) => (states[e] = e.startsWith("light.") ? lit(on, pct ?? Math.round((states[e]?.attributes?.brightness ?? 153) / 2.55)) : st(on ? "on" : "off"));
           const targets = ocGroups[id] || [].concat(id); // a list of entities (e.g. airco alle hutten) switches them all
-          if (/^(homeassistant|light|switch)$/.test(domain) && /^turn_(on|off)$|^toggle$/.test(service) && targets.every((e) => states[e])) {
+          if (/^(homeassistant|light|switch|fan)$/.test(domain) && /^turn_(on|off)$|^toggle$/.test(service) && targets.every((e) => states[e])) {
             const on = service === "toggle" ? states[targets[0]].state !== "on" : service === "turn_on";
             targets.forEach((e) => setLight(e, on, data.brightness_pct));
             syncGroups();

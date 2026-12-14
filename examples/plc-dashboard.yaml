@@ -2113,16 +2113,17 @@ views:
           - { type: text, x: 686, y: 432, width: 180, entity: sensor.webasto_bluecool_connect_owners_cabin_bad_error_code, mono: true, font_size: 15, tap_action: { action: more-info } }
           # ---- actieve foutcodes: omschrijving, oorzaak en oplossing uit de foutcodetabel (www/Manuals/Webasto/webasto-foutcodes.csv → /homeassistant/www/Manuals/Webasto/) ----
           # ---- handleidingen: openen schermvullend in de kaart (tap_action document), met Terug ----
-          # ---- overig: handleiding en de airco van alle hutten tegelijk aan of uit ----
+          # ---- overig: handleiding en het klimaat van alle hutten tegelijk aan of uit (stroomvoorziening) ----
           - { type: panel, x: 20, y: 512, width: 856, height: 188, title: Overig }
           - { type: text, x: 38, y: 548, text: Handleiding, style: caption }
           - { type: pushbutton, x: 38, y: 574, width: 300, height: 52, label: "Blue Cool troubleshooting (PDF)", font_size: 15, tap_action: { action: document, url_path: "/local/Manuals/Webasto/Blue%20Cool%20Troubleshooting-WPNA.pdf", title: Blue Cool Troubleshooting } }
-          # de zeven Webasto-units van de ruimtes (zelfde schakelaars als onder de ingezoomde ruimtes en op Klimaat › Overzicht);
-          # de Compressor ER hoort er niet bij. Bolletje groen = minstens één airco aan.
-          - { type: text, x: 370, y: 548, text: Airco alle hutten, style: caption }
-          - { type: pushbutton, x: 370, y: 574, width: 240, height: 52, label: Alle hutten aan, font_size: 15, status_entity: &webasto_hutten [switch.webasto_bluecool_noder_crew_cabin_ac, switch.webasto_bluecool_noder_deck_lounge_ac, switch.webasto_bluecool_noder_galley_ac, switch.webasto_bluecool_noder_owners_cabin_ac, switch.webasto_bluecool_noder_owners_cabin_bad_ac, switch.webasto_bluecool_noder_main_cabin_ac, switch.webasto_bluecool_noder_guest_cabin_ac], tap_action: { action: perform-action, perform_action: switch.turn_on, data: { entity_id: *webasto_hutten }, confirmation: { title: "Airco alle hutten aan?", text: "Zet de airco aan in Crew cabin, Deck lounge, Galley, Owners cabin, Owners cabin bad, Main cabin en Guest cabin. De Compressor ER blijft zoals hij is.", yes: Aanzetten } } }
-          - { type: pushbutton, x: 622, y: 574, width: 236, height: 52, label: Alle hutten uit, font_size: 15, tap_action: { action: perform-action, perform_action: switch.turn_off, data: { entity_id: *webasto_hutten }, confirmation: { title: "Airco alle hutten uit?", text: "Zet de airco uit in Crew cabin, Deck lounge, Galley, Owners cabin, Owners cabin bad, Main cabin en Guest cabin. De Compressor ER blijft zoals hij is.", yes: Uitzetten } } }
-          - { type: text, x: 370, y: 640, width: 488, text: "Bolletje groen = minstens één airco staat aan.", font_size: 13, color: "var(--ink-muted, #a3a29c)" }
+          # de klimaatschakelaars onder Stroomvoorziening in de ingezoomde ruimtes (de voeding van de Webasto-units, niet de
+          # airco-schakelaar van de Webasto-bediening). homeassistant.turn_on/off, want Crew cabin is een fan.
+          # Komt er een klimaatschakelaar bij in een ruimte, zet hem dan ook in deze lijst. Bolletje groen = minstens één aan.
+          - { type: text, x: 370, y: 548, text: Klimaat alle hutten (stroomvoorziening), style: caption }
+          - { type: pushbutton, x: 370, y: 574, width: 240, height: 52, label: Alle hutten aan, font_size: 15, status_entity: &klimaat_voeding [switch.oc_e1_2_l1, switch.g_w_e1, switch.mc_w_e1_2, fan.cc_w_e1, switch.gc_w_e1], tap_action: { action: perform-action, perform_action: homeassistant.turn_on, data: { entity_id: *klimaat_voeding }, confirmation: { title: "Klimaat alle hutten aan?", text: "Zet de stroomvoorziening van het klimaat aan in Owners cabin (bad), Galley, Main cabin, Crew cabin en Guest cabin.", yes: Aanzetten } } }
+          - { type: pushbutton, x: 622, y: 574, width: 236, height: 52, label: Alle hutten uit, font_size: 15, tap_action: { action: perform-action, perform_action: homeassistant.turn_off, data: { entity_id: *klimaat_voeding }, confirmation: { title: "Klimaat alle hutten uit?", text: "Zet de stroomvoorziening van het klimaat uit in Owners cabin (bad), Galley, Main cabin, Crew cabin en Guest cabin.", yes: Uitzetten } } }
+          - { type: text, x: 370, y: 640, width: 488, text: "Bolletje groen = minstens één klimaatvoeding staat aan.", font_size: 13, color: "var(--ink-muted, #a3a29c)" }
           - { type: panel, x: 892, y: 76, width: 368, height: 624, title: Actieve foutcodes }
           - type: codes
             x: 908
